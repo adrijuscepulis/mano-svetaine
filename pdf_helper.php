@@ -18,6 +18,36 @@ function escapePdfText($text) {
     return str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], $text);
 }
 
+function splitTextIntoTwoLines($text, $maxCharsOneLine = 16) {
+    $text = trim($text);
+    if (mb_strlen($text) <= $maxCharsOneLine) {
+        return [$text];
+    }
+    $words = preg_split('/\s+/', $text);
+    if (count($words) <= 1) {
+        if (mb_strlen($text) > $maxCharsOneLine) {
+            $mid = intval(ceil(mb_strlen($text) / 2));
+            return [mb_substr($text, 0, $mid), mb_substr($text, $mid)];
+        }
+        return [$text];
+    }
+    $bestSplit = 1;
+    $bestDiff = 999;
+    for ($i = 1; $i < count($words); $i++) {
+        $l1 = implode(' ', array_slice($words, 0, $i));
+        $l2 = implode(' ', array_slice($words, $i));
+        $diff = abs(mb_strlen($l1) - mb_strlen($l2));
+        if ($diff < $bestDiff) {
+            $bestDiff = $diff;
+            $bestSplit = $i;
+        }
+    }
+    return [
+        implode(' ', array_slice($words, 0, $bestSplit)),
+        implode(' ', array_slice($words, $bestSplit))
+    ];
+}
+
 function generateThrowHouseCouponPdf($code, $amount, $expiresAt, $buyer = '', $recipient = '') {
     $templatePath = __DIR__ . '/dovanu_kuponas_sablonas.pdf';
     if (file_exists($templatePath)) {
@@ -62,15 +92,17 @@ function generateCanvaCouponPdf($templatePath, $code, $amount, $expiresAt, $buye
     $escCode = escapePdfText($cleanCode);
     $escAmount = $cleanAmount . " \\200"; // \200 yra € simbolis WinAnsiEncoding
     $escDate = escapePdfText($createdDate);
-    $escBuyer = escapePdfText(mb_substr($cleanBuyer, 0, 32));
-    $escRecipient = escapePdfText(mb_substr($cleanRecipient, 0, 36));
+
+    // Pirkėjo ir gavėjo eilučių skaidymas (jei netelpa vienoje eilutėje)
+    $buyerLines = splitTextIntoTwoLines($cleanBuyer, 16);
+    $recipLines = splitTextIntoTwoLines($cleanRecipient, 18);
 
     // Teksto koordinatės ant naujo Canva šablono linijų (MediaBox [0 7.5 595.5 288.0]):
     // Vertė: linija X=204..372, Y=136.5. Reikšmė X=255, Y=144, šriftas 16.5 pt
     // Kupono nr.: linija X=391..587, Y=136.5. Reikšmė X=470, Y=144, šriftas 15 pt
     // Įsigijimo data: linija X=204..372, Y=99.6. Reikšmė X=295, Y=106, šriftas 13.5 pt
-    // Dovanoja: linija X=391..587, Y=99.6. Reikšmė X=465, Y=106, šriftas 13.5 pt
-    // Kam skirta: linija X=274..499, Y=50.7. Reikšmė X=360, Y=57, šriftas 14.5 pt
+    // Dovanoja: linija X=391..587, Y=99.6. 1 eilutė: X=465, Y=106; 2 eilutės: X=460, Y1=115.5, Y2=104
+    // Kam skirta: linija X=274..499, Y=50.7. 1 eilutė: X=360, Y=57; 2 eilutės: X=356, Y1=66, Y2=54.5
 
     $stream = "/gsNormal gs\n";
     // Vertė
@@ -79,10 +111,28 @@ function generateCanvaCouponPdf($templatePath, $code, $amount, $expiresAt, $buye
     $stream .= "BT\n/F2 15 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 470 144 Tm\n($escCode) Tj\nET\n";
     // Įsigijimo data
     $stream .= "BT\n/F2 13.5 Tf\n0.09 0.13 0.15 rg\n1 0 0 1 295 106 Tm\n($escDate) Tj\nET\n";
-    // Dovanoja
-    $stream .= "BT\n/F2 13.5 Tf\n0.09 0.13 0.15 rg\n1 0 0 1 465 106 Tm\n($escBuyer) Tj\nET\n";
-    // Kam skirta
-    $stream .= "BT\n/F2 14.5 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 360 57 Tm\n($escRecipient) Tj\nET\n";
+
+    // Dovanoja (1 arba 2 eilutės)
+    if (count($buyerLines) === 1) {
+        $escBuyer = escapePdfText(mb_substr($buyerLines[0], 0, 26));
+        $stream .= "BT\n/F2 13.5 Tf\n0.09 0.13 0.15 rg\n1 0 0 1 465 106 Tm\n($escBuyer) Tj\nET\n";
+    } else {
+        $b1 = escapePdfText(mb_substr($buyerLines[0], 0, 24));
+        $b2 = escapePdfText(mb_substr($buyerLines[1], 0, 24));
+        $sz = (max(mb_strlen($buyerLines[0]), mb_strlen($buyerLines[1])) > 20) ? 9.5 : 10.5;
+        $stream .= "BT\n/F2 {$sz} Tf\n0.09 0.13 0.15 rg\n1 0 0 1 460 115.5 Tm\n($b1) Tj\n1 0 0 1 460 104 Tm\n($b2) Tj\nET\n";
+    }
+
+    // Kam skirta (1 arba 2 eilutės)
+    if (count($recipLines) === 1) {
+        $escRecipient = escapePdfText(mb_substr($recipLines[0], 0, 28));
+        $stream .= "BT\n/F2 14.5 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 360 57 Tm\n($escRecipient) Tj\nET\n";
+    } else {
+        $r1 = escapePdfText(mb_substr($recipLines[0], 0, 26));
+        $r2 = escapePdfText(mb_substr($recipLines[1], 0, 26));
+        $sz = (max(mb_strlen($recipLines[0]), mb_strlen($recipLines[1])) > 22) ? 10.0 : 11.0;
+        $stream .= "BT\n/F2 {$sz} Tf\n0.08 0.12 0.14 rg\n1 0 0 1 356 66 Tm\n($r1) Tj\n1 0 0 1 356 54.5 Tm\n($r2) Tj\nET\n";
+    }
 
     $streamLen = strlen($stream);
 

@@ -408,10 +408,9 @@ if (isset($_GET['download'])) {
     .t-value {
       font-weight: 800;
       color: #101416;
-      font-size: 1.15rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-size: 1.12rem;
+      line-height: 1.2;
+      word-break: break-word;
     }
     .t-value-amount {
       font-size: 1.35rem;
