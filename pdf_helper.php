@@ -115,14 +115,14 @@ function generateCanvaCouponPdf($templatePath, $code, $amount, $expiresAt, $buye
 
     $xref = "xref\r\n";
     $xref .= "10 1\r\n";
-    $xref .= sprintf("%010d 00000 n \r\n", $offset10);
+    $xref .= sprintf("%010d 00000 n\r\n", $offset10);
     $xref .= "95 4\r\n";
-    $xref .= sprintf("%010d 00000 n \r\n", $offset95);
-    $xref .= sprintf("%010d 00000 n \r\n", $offset96);
-    $xref .= sprintf("%010d 00000 n \r\n", $offset97);
-    $xref .= sprintf("%010d 00000 n \r\n", $offset98);
-    $xref .= "trailer\r\n<<\r\n/Size 99\r\n/Root 1 0 R\r\n/Prev $prevXref\r\n>>\r\n";
-    $xref .= "startxref\r\n$newXrefOffset\r\n%%EOF";
+    $xref .= sprintf("%010d 00000 n\r\n", $offset95);
+    $xref .= sprintf("%010d 00000 n\r\n", $offset96);
+    $xref .= sprintf("%010d 00000 n\r\n", $offset97);
+    $xref .= sprintf("%010d 00000 n\r\n", $offset98);
+    $xref .= "trailer\r\n<<\r\n/Size 99\r\n/Root 1 0 R\r\n/Info 9 0 R\r\n/Prev $prevXref\r\n>>\r\n";
+    $xref .= "startxref\r\n$newXrefOffset\r\n%%EOF\r\n";
 
     $out .= $xref;
     return $out;

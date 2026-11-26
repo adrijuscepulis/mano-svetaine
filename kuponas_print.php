@@ -31,6 +31,20 @@ foreach ($coupons as $c) {
     }
 }
 
+// Bandomiesiems kuponams (pvz., išsiųstiems per admin panelę) sukuriame bandomąjį įrašą
+if (!$coupon && preg_match('/^TH-TEST-/i', $code)) {
+    $coupon = [
+        'code' => $code,
+        'amount' => 50,
+        'buyer' => 'ThrowHouse Administratorius',
+        'recipient' => 'Bandomasis Gavėjas',
+        'created_at' => date('Y-m-d'),
+        'expires_at' => date('Y-m-d', strtotime('+6 months')),
+        'status' => 'Aktyvus',
+        'greeting' => 'Tai bandomasis ThrowHouse Šiauliai dovanų kuponas sistemos patikrinimui!'
+    ];
+}
+
 // 2. Jei kuponas nerastas – rodome 404 klaidos puslapį
 if (!$coupon) {
     http_response_code(404);

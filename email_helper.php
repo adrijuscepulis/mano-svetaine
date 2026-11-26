@@ -182,7 +182,7 @@ function sendSmtpMail($host, $port, $user, $pass, $to, $subject, $htmlBody, $fro
         foreach ($attachments as $att) {
             $filename = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $att['filename'] ?? 'dokumentas.pdf');
             $mimeType = $att['type'] ?? 'application/pdf';
-            $data = $att['data'] ?? '';
+            $data = $att['data'] ?? $att['content'] ?? '';
             $encodedData = chunk_split(base64_encode($data));
 
             $body .= "--$boundary\r\n"
@@ -272,7 +272,7 @@ function sendThrowHouseMail($to, $subject, $htmlBody, $replyTo = 'info@throwhous
         foreach ($attachments as $att) {
             $filename = preg_replace('/[^a-zA-Z0-9_\-\.]/', '_', $att['filename'] ?? 'dokumentas.pdf');
             $mimeType = $att['type'] ?? 'application/pdf';
-            $data = $att['data'] ?? '';
+            $data = $att['data'] ?? $att['content'] ?? '';
             $encodedData = chunk_split(base64_encode($data));
 
             $mailBody .= "--$boundary\r\n"

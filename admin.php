@@ -629,11 +629,14 @@ if (!empty($_SESSION['admin_logged'])) {
             if (!empty($pdfContent)) {
                 $pdfAttachment[] = [
                     'filename' => "ThrowHouse_Kuponas_{$testCode}.pdf",
+                    'data' => $pdfContent,
                     'content' => $pdfContent,
                     'type' => 'application/pdf'
                 ];
             }
-        } catch (\Throwable $e) {}
+        } catch (\Throwable $e) {
+            @file_put_contents(__DIR__ . '/pdf_error.log', date('Y-m-d H:i:s') . " | Test coupon PDF klaida: " . $e->getMessage() . "\n", FILE_APPEND);
+        }
 
         $voucherHtml = renderVoucherHtml($couponData);
         $subject = "Jūsų ThrowHouse Šiauliai dovanų kuponas [$testCode] ($amount €) [BANDYMAS]";
