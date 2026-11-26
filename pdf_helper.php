@@ -65,63 +65,63 @@ function generateCanvaCouponPdf($templatePath, $code, $amount, $expiresAt, $buye
     $escBuyer = escapePdfText(mb_substr($cleanBuyer, 0, 32));
     $escRecipient = escapePdfText(mb_substr($cleanRecipient, 0, 36));
 
-    // Teksto koordinatės ant Canva šablono linijų (MediaBox [0 7.5 595.5 288.0]):
-    // Vertė: linija X=107..324, Y=138. Reikšmė X=185, Y=146, šriftas 17.5 pt
-    // Kupono nr.: linija X=350..566, Y=137. Reikšmė X=435, Y=146, šriftas 15.5 pt
-    // Įsigijimo data: linija X=107..324, Y=100. Reikšmė X=205, Y=108, šriftas 14.5 pt
-    // Dovanoja: linija X=350..566, Y=100. Reikšmė X=425, Y=108, šriftas 14.5 pt
-    // Kam skirta: linija X=213..487, Y=67. Reikšmė X=300, Y=75, šriftas 15.5 pt
+    // Teksto koordinatės ant naujo Canva šablono linijų (MediaBox [0 7.5 595.5 288.0]):
+    // Vertė: linija X=204..372, Y=136.5. Reikšmė X=255, Y=144, šriftas 16.5 pt
+    // Kupono nr.: linija X=391..587, Y=136.5. Reikšmė X=470, Y=144, šriftas 15 pt
+    // Įsigijimo data: linija X=204..372, Y=99.6. Reikšmė X=295, Y=106, šriftas 13.5 pt
+    // Dovanoja: linija X=391..587, Y=99.6. Reikšmė X=465, Y=106, šriftas 13.5 pt
+    // Kam skirta: linija X=274..499, Y=50.7. Reikšmė X=360, Y=57, šriftas 14.5 pt
 
     $stream = "/gsNormal gs\n";
     // Vertė
-    $stream .= "BT\n/F2 17.5 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 185 146 Tm\n($escAmount) Tj\nET\n";
+    $stream .= "BT\n/F2 16.5 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 255 144 Tm\n($escAmount) Tj\nET\n";
     // Kupono nr.
-    $stream .= "BT\n/F2 15.5 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 435 146 Tm\n($escCode) Tj\nET\n";
+    $stream .= "BT\n/F2 15 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 470 144 Tm\n($escCode) Tj\nET\n";
     // Įsigijimo data
-    $stream .= "BT\n/F2 14.5 Tf\n0.09 0.13 0.15 rg\n1 0 0 1 205 108 Tm\n($escDate) Tj\nET\n";
+    $stream .= "BT\n/F2 13.5 Tf\n0.09 0.13 0.15 rg\n1 0 0 1 295 106 Tm\n($escDate) Tj\nET\n";
     // Dovanoja
-    $stream .= "BT\n/F2 14.5 Tf\n0.09 0.13 0.15 rg\n1 0 0 1 425 108 Tm\n($escBuyer) Tj\nET\n";
+    $stream .= "BT\n/F2 13.5 Tf\n0.09 0.13 0.15 rg\n1 0 0 1 465 106 Tm\n($escBuyer) Tj\nET\n";
     // Kam skirta
-    $stream .= "BT\n/F2 15.5 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 300 75 Tm\n($escRecipient) Tj\nET\n";
+    $stream .= "BT\n/F2 14.5 Tf\n0.08 0.12 0.14 rg\n1 0 0 1 360 57 Tm\n($escRecipient) Tj\nET\n";
 
     $streamLen = strlen($stream);
 
-    // Nauji PDF objektai
-    $newObj104 = "104 0 obj\r\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\r\nendobj\r\n";
-    $newObj105 = "105 0 obj\r\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\r\nendobj\r\n";
-    $newObj106 = "106 0 obj\r\n<< /Length $streamLen >>\r\nstream\r\n" . $stream . "\r\nendstream\r\nendobj\r\n";
-    $newObj107 = "107 0 obj\r\n<< /Type /ExtGState /CA 1.0 /ca 1.0 >>\r\nendobj\r\n";
+    // Nauji PDF objektai (šablone max objektas yra 94)
+    $newObj95 = "95 0 obj\r\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\r\nendobj\r\n";
+    $newObj96 = "96 0 obj\r\n<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\r\nendobj\r\n";
+    $newObj97 = "97 0 obj\r\n<< /Length $streamLen >>\r\nstream\r\n" . $stream . "\r\nendstream\r\nendobj\r\n";
+    $newObj98 = "98 0 obj\r\n<< /Type /ExtGState /CA 1.0 /ca 1.0 >>\r\nendobj\r\n";
 
-    $newObj10 = "10 0 obj\r\n<<\r\n/Type /Page\r\n/Resources <<\r\n/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]\r\n/ExtGState <<\r\n/G3 45 0 R\r\n/gs2 46 0 R\r\n/gsNormal 107 0 R\r\n>>\r\n/XObject <<\r\n/X9 18 0 R\r\n>>\r\n/Font <<\r\n/F1 104 0 R\r\n/F2 105 0 R\r\n>>\r\n>>\r\n/MediaBox [0.0 7.5000086 595.5 288.0]\r\n/Contents [19 0 R 106 0 R]\r\n/StructParents 0\r\n/Tabs /S\r\n/Parent 2 0 R\r\n/BleedBox [0.0 7.5000086 595.5 288.0]\r\n>>\r\nendobj\r\n";
+    $newObj10 = "10 0 obj\r\n<<\r\n/Type /Page\r\n/Resources <<\r\n/ProcSet [/PDF /Text /ImageB /ImageC /ImageI]\r\n/ExtGState <<\r\n/G3 42 0 R\r\n/gs2 43 0 R\r\n/gsNormal 98 0 R\r\n>>\r\n/XObject <<\r\n/X14 18 0 R\r\n>>\r\n/Font <<\r\n/F1 95 0 R\r\n/F2 96 0 R\r\n>>\r\n>>\r\n/MediaBox [0.0 7.5000086 595.5 288.0]\r\n/Contents [19 0 R 97 0 R]\r\n/StructParents 0\r\n/Tabs /S\r\n/Parent 2 0 R\r\n/BleedBox [0.0 7.5000086 595.5 288.0]\r\n>>\r\nendobj\r\n";
 
     $out = $origBytes;
 
     $offset10 = strlen($out);
     $out .= $newObj10;
 
-    $offset104 = strlen($out);
-    $out .= $newObj104;
+    $offset95 = strlen($out);
+    $out .= $newObj95;
 
-    $offset105 = strlen($out);
-    $out .= $newObj105;
+    $offset96 = strlen($out);
+    $out .= $newObj96;
 
-    $offset106 = strlen($out);
-    $out .= $newObj106;
+    $offset97 = strlen($out);
+    $out .= $newObj97;
 
-    $offset107 = strlen($out);
-    $out .= $newObj107;
+    $offset98 = strlen($out);
+    $out .= $newObj98;
 
     $newXrefOffset = strlen($out);
 
     $xref = "xref\r\n";
     $xref .= "10 1\r\n";
     $xref .= sprintf("%010d 00000 n \r\n", $offset10);
-    $xref .= "104 4\r\n";
-    $xref .= sprintf("%010d 00000 n \r\n", $offset104);
-    $xref .= sprintf("%010d 00000 n \r\n", $offset105);
-    $xref .= sprintf("%010d 00000 n \r\n", $offset106);
-    $xref .= sprintf("%010d 00000 n \r\n", $offset107);
-    $xref .= "trailer\r\n<<\r\n/Size 108\r\n/Root 1 0 R\r\n/Prev $prevXref\r\n>>\r\n";
+    $xref .= "95 4\r\n";
+    $xref .= sprintf("%010d 00000 n \r\n", $offset95);
+    $xref .= sprintf("%010d 00000 n \r\n", $offset96);
+    $xref .= sprintf("%010d 00000 n \r\n", $offset97);
+    $xref .= sprintf("%010d 00000 n \r\n", $offset98);
+    $xref .= "trailer\r\n<<\r\n/Size 99\r\n/Root 1 0 R\r\n/Prev $prevXref\r\n>>\r\n";
     $xref .= "startxref\r\n$newXrefOffset\r\n%%EOF";
 
     $out .= $xref;
