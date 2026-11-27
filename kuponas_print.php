@@ -180,13 +180,16 @@ if (empty($cRecipient)) $cRecipient = '-';
 $isUsed = (stripos($cStatus, 'Panaudotas') !== false);
 $autoPrint = isset($_GET['print']) && $_GET['print'] === '1';
 
-// Tiesioginis PDF atsisiuntimas
-if (isset($_GET['download'])) {
+// Tiesioginis oficialaus Canva PDF atidarymas naršyklėje arba atsisiuntimas
+// Pagal nutylėjimą atidaromas tikrasis Canva PDF tiesiogiai naršyklės PDF peržiūroje.
+// Jei norima HTML maketo peržiūros, galima nurodyti ?html=1.
+if (!isset($_GET['html'])) {
     require_once __DIR__ . '/pdf_helper.php';
     $pdf = generateThrowHouseCouponPdf($cCode, $cAmount, $cExpires, $cBuyerClean, $cRecipient);
     $filename = "ThrowHouse_Kuponas_" . preg_replace('/[^A-Za-z0-9\-]/', '', $cCode) . ".pdf";
+    $disposition = isset($_GET['download']) ? 'attachment' : 'inline';
     header('Content-Type: application/pdf');
-    header('Content-Disposition: attachment; filename="' . $filename . '"');
+    header('Content-Disposition: ' . $disposition . '; filename="' . $filename . '"');
     header('Content-Length: ' . strlen($pdf));
     header('Cache-Control: private, max-age=0, must-revalidate');
     header('Pragma: public');
@@ -325,17 +328,16 @@ if (isset($_GET['download'])) {
       border: 2px solid #23272d;
     }
 
-    /* Kairysis išlenktas juodas fonas */
+    /* Kairysis fonas su auksine skulptūra */
     .ticket-card::before {
       content: '';
       position: absolute;
       left: 0;
       top: 0;
       bottom: 0;
-      width: 130px;
-      background: #1b1e22;
-      border-top-right-radius: 120px;
-      border-bottom-right-radius: 120px;
+      width: 175px;
+      background: #000000 url('kuponas_statue.png') no-repeat center left;
+      background-size: contain;
       z-index: 1;
     }
 
