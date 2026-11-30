@@ -2200,7 +2200,7 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
                           <?= htmlspecialchars($c['code'] ?? '') ?>
                         </strong>
                         <?php if ($isPhysical): ?>
-                          <br><span style="display:inline-block; margin-top:4px; background:rgba(234,88,12,0.15); color:#ea580c; border:1px solid rgba(234,88,12,0.35); font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:4px;">📦 Fizinis (+5 €)</span>
+                          <br><span style="display:inline-block; margin-top:4px; background:rgba(234,88,12,0.15); color:#ea580c; border:1px solid rgba(234,88,12,0.35); font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:4px;">📦 Fizinis (+3 €)</span>
                         <?php endif; ?>
                       </td>
                       <td>

@@ -985,7 +985,7 @@ function renderVoucherAdminHtml($coupon) {
         $delName = htmlspecialchars($coupon['delivery_name'] ?? $buyer);
         $delPhone = htmlspecialchars($coupon['delivery_phone'] ?? '');
         $delNotes = htmlspecialchars($coupon['delivery_notes'] ?? '');
-        $paidPrice = htmlspecialchars($coupon['paid_price'] ?? ($amount + 5));
+        $paidPrice = htmlspecialchars($coupon['paid_price'] ?? ($amount + 3));
 
         $adminPhysicalAlert = '
       <!-- ALERT: FIZINIS KUPONAS REIKALAUJA IŠSIUNTIMO -->
@@ -994,7 +994,7 @@ function renderVoucherAdminHtml($coupon) {
           📦 DĖMESIO: BŪTINA IŠSIŲSTI FIZINĮ KUPONĄ!
         </div>
         <div style="font-size: 14px; line-height: 1.6; color: #431407;">
-          Klientas užsakė <strong>fizinį spausdintą dovanų kuponą (+5.00 € siuntimo mokestis)</strong>.<br>
+          Klientas užsakė <strong>fizinį spausdintą dovanų kuponą (+3.00 € siuntimo mokestis)</strong>.<br>
           • <strong>Pristatymo būdas:</strong> ' . $delMethod . '<br>
           • <strong>Paštomatas / Adresas:</strong> ' . $delAddr . '<br>
           • <strong>Gavėjas siuntai:</strong> ' . $delName . '<br>

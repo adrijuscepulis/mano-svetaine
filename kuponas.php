@@ -77,7 +77,7 @@ if (file_exists(__DIR__ . '/nustatymai_db.json')) {
 $promo = $settings['promo'] ?? null;
 $isPromoActive = !empty($promo['enabled']) && !empty($promo['end_time']) && ($promo['apply_to_coupons'] !== false) && (strtotime($promo['end_time']) > time());
 $promoDiscount = $isPromoActive ? floatval($promo['discount'] ?? 5) : 0;
-$shippingFee = $isPhysical ? 5.00 : 0.00;
+$shippingFee = $isPhysical ? 3.00 : 0.00;
 $paidPrice = max(0, $amount - $promoDiscount) + $shippingFee;
 
 $dataFile = __DIR__ . '/kuponai.json';
