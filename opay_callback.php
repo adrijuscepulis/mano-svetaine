@@ -185,7 +185,7 @@ if (strpos($orderNr, 'TH-KUP-') === 0) {
         // 3. Pranešimas administratoriui su prisegtu PDF
         $emailCfg = loadEmailConfig();
         $adminTarget = !empty($emailCfg['admin_email']) ? $emailCfg['admin_email'] : 'info@throwhouse.lt';
-        $subAdmin = "🎁 Naujas APMOKĖTAS dovanų kuponas per OPAY [$code] ($amount €)";
+        $subAdmin = (!empty($coupon['is_physical']) ? "📦 [FIZINIS SU SIUNTIMU] " : "🎁 ") . "Naujas APMOKĖTAS dovanų kuponas per OPAY [$code] ($amount €)";
         $adminHtml = renderVoucherAdminHtml($coupon);
         sendThrowHouseMail($adminTarget, $subAdmin, $adminHtml, $buyerEmail ?: 'info@throwhouse.lt', 'ThrowHouse Kuponai', $pdfAttachment);
 

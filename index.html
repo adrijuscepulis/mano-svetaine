@@ -2785,10 +2785,69 @@
             </div>
           </div>
 
-          <!-- 4. APMOKĖJIMO BŪDO PASIRINKIMAS (OPAY TINKLELIS) -->
+          <!-- 4. FIZINIS DOVANŲ KUPONAS SU SIUNTIMU (+5.00 €) -->
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.15rem; margin-bottom: 1.25rem;">
+            <label style="display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.95rem; color: #ffffff; cursor: pointer; user-select: none;">
+              <input type="checkbox" id="giftIsPhysical" onchange="toggleGiftPhysical()" style="accent-color: var(--accent); width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; cursor: pointer;">
+              <div>
+                <span style="font-weight: 800; font-size: 1rem; color: #ffffff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                  📦 Noriu gauti fizinį dovanų kuponą <span style="background: rgba(184, 20, 27, 0.2); color: var(--accent); border: 1px solid var(--accent); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 800;">+5.00 €</span>
+                </span>
+                <span style="font-size: 0.82rem; color: var(--text-gray); display: block; margin-top: 4px; line-height: 1.45;">
+                  Aukštos kokybės spausdintas dovanų kuponas su prabangiu dovanų vokeliu. Siunčiame į Jūsų pasirinktą paštomatą arba nurodytu adresu visoje Lietuvoje (el. PDF versiją taip pat iškart gausite į el. paštą).
+                </span>
+              </div>
+            </label>
+
+            <div id="giftPhysicalDetails" style="display: none; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px dashed rgba(255,255,255,0.12);">
+              <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent); margin-bottom: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                Siuntos pristatymo informacija
+              </div>
+
+              <!-- Pristatymo būdas -->
+              <div class="f-group" style="margin-bottom: 0.85rem;">
+                <label class="f-label" for="giftDeliveryMethod">Pasirinkite pristatymo būdą *</label>
+                <select id="giftDeliveryMethod" class="f-input" onchange="onDeliveryMethodChange(this.value)" style="cursor: pointer; background: #13171f; color: #fff;">
+                  <option value="Omniva paštomatas">📦 Omniva paštomatas (Rekomenduojama)</option>
+                  <option value="DPD paštomatas">📦 DPD paštomatas</option>
+                  <option value="LP Express paštomatas">📦 LP Express (Smartpost) paštomatas</option>
+                  <option value="Pristatymas adresu">🏠 Pristatymas nurodytu adresu (į namus / biurą)</option>
+                </select>
+              </div>
+
+              <!-- Paštomato adresas / Pristatymo adresas -->
+              <div class="f-group" style="margin-bottom: 0.85rem;">
+                <label class="f-label" id="giftDeliveryAddressLabel" for="giftDeliveryAddress">Konkretus paštomatas arba adresas *</label>
+                <input type="text" id="giftDeliveryAddress" class="f-input" placeholder="Pvz.: Šiaulių Akropolio Omniva paštomatas (Aido g. 8, Šiauliai)">
+                <span style="font-size: 0.78rem; color: #94a3b8; display: block; margin-top: 4px;" id="giftDeliveryAddressHint">
+                  Nurodykite pageidaujamą paštomatą (pvz., miesto pavadinimą, prekybos centrą ar gatvę).
+                </span>
+              </div>
+
+              <!-- Gavėjo duomenys siuntai -->
+              <div class="form-row" style="margin-bottom: 0.85rem;">
+                <div class="form-col">
+                  <label class="f-label" for="giftDeliveryName">Gavėjo Vardas ir Pavardė *</label>
+                  <input type="text" id="giftDeliveryName" class="f-input" placeholder="Kas atsiims siuntą?">
+                </div>
+                <div class="form-col">
+                  <label class="f-label" for="giftDeliveryPhone">Gavėjo tel. nr. (SMS pranešimui) *</label>
+                  <input type="tel" id="giftDeliveryPhone" class="f-input" placeholder="+370 6XX XXXXX">
+                </div>
+              </div>
+
+              <!-- Papildoma pastaba -->
+              <div class="f-group" style="margin-bottom: 0;">
+                <label class="f-label" for="giftDeliveryNotes">Papildoma pastaba siuntimui (neprivaloma):</label>
+                <input type="text" id="giftDeliveryNotes" class="f-input" placeholder="Pvz.: laiptinės kodas, jei pristatoma į namus">
+              </div>
+            </div>
+          </div>
+
+          <!-- 5. APMOKĖJIMO BŪDO PASIRINKIMAS (OPAY TINKLELIS) -->
           <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.15rem; margin-bottom: 1.25rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem;">
-              <label class="f-label" style="margin-bottom: 0;">4. Pasirinkite savo banką apmokėjimui:</label>
+              <label class="f-label" style="margin-bottom: 0;">5. Pasirinkite savo banką apmokėjimui:</label>
               <div style="font-size: 0.72rem; color: #94a3b8; display: flex; align-items: center; gap: 4px;">
                 <span>Saugus atsiskaitymas per</span>
                 <strong style="color: #cbd5e1; letter-spacing: 0.5px;">OPAY</strong>
@@ -2858,16 +2917,17 @@
             </div>
           </div>
 
-          <!-- 5. KAINOS SUVESTINĖ -->
+          <!-- 6. KAINOS SUVESTINĖ -->
           <div class="calc-box" style="margin-bottom: 1.25rem;">
             <div>
-              <strong>Kupono vertė apmokėjimui:</strong>
-              <span class="calc-note">Kuponas galioja 6 mėnesius nuo pirkimo dienos</span>
+              <strong id="giftSummaryLabel">Mokėtina suma:</strong>
+              <span class="calc-note" id="giftSummaryNote">Kuponas galioja 6 mėnesius nuo pirkimo dienos</span>
+              <div id="giftBreakdown" style="display: none; font-size: 0.82rem; color: #94a3b8; margin-top: 4px; line-height: 1.4;"></div>
             </div>
-            <div class="calc-price" id="giftPriceDisplay">30 €</div>
+            <div class="calc-price" id="giftPriceDisplay">50 €</div>
           </div>
 
-          <!-- 6. SUTIKIMAS SU TAISYKLĖMIS -->
+          <!-- 7. SUTIKIMAS SU TAISYKLĖMIS -->
           <div class="f-group" style="margin-bottom: 1.25rem;">
             <label style="display: flex; align-items: flex-start; gap: 0.65rem; font-size: 0.85rem; color: #cbd5e1; cursor: pointer; line-height: 1.5;">
               <input type="checkbox" id="giftTermsAgree" required style="accent-color: var(--accent); width: 18px; height: 18px; margin-top: 2px; flex-shrink: 0; cursor: pointer;">
@@ -2875,7 +2935,7 @@
             </label>
           </div>
 
-          <!-- 7. VEIKSMŲ MYGTUKAI -->
+          <!-- 8. VEIKSMŲ MYGTUKAI -->
           <div class="gift-modal-actions" style="display: flex; gap: 0.75rem;">
             <button type="submit" id="giftSubmitBtn" class="btn btn-primary" style="flex: 2; padding: 0.95rem 1.25rem; font-weight: 800; font-size: 1.05rem; justify-content: center; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;">
               Apmokėti per el. bankininkystę ➔
@@ -2903,21 +2963,21 @@
 
       <!-- FIZINIS KUPONAS ARBA KONSULTACIJA -->
       <div style="max-width: 680px; margin: 2.5rem auto 0 auto; background: linear-gradient(135deg, rgba(184, 20, 27, 0.08) 0%, rgba(20, 17, 14, 0.95) 100%); border: 1.5px solid rgba(184, 20, 27, 0.35); border-radius: var(--radius-md); padding: 1.75rem 1.6rem; text-align: center; box-shadow: 0 10px 30px rgba(0,0,0,0.45);">
-        <div style="font-size: 2rem; margin-bottom: 0.4rem;">🎁 🏢</div>
-        <h3 style="font-family: var(--font-head); font-size: 1.35rem; margin-bottom: 0.5rem; color: #ffffff;">Fizinis kuponas arba sąskaita įmonei</h3>
+        <div style="font-size: 2rem; margin-bottom: 0.4rem;">📦 🎁</div>
+        <h3 style="font-family: var(--font-head); font-size: 1.35rem; margin-bottom: 0.5rem; color: #ffffff;">Fizinis kuponas su siuntimu arba sąskaita įmonei</h3>
         <p style="color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.25rem;">
-          Fizinį dovanų kuponą galite atsiimti pas mus vietoje, o įmonėms išrašome sąskaitas faktūras. Susisiekite ir viską suderinsime:
+          Fizinį aukštos kokybės spausdintą dovanų kuponą su prabangiu vokeliu saugiai siunčiame paštomatais (Omniva, DPD, LP Express) arba nurodytu adresu visoje Lietuvoje (+5 € siuntimo mokestis). Užsakyti galite tiesiogiai formoje viršuje, o įmonėms išrašome sąskaitas faktūras:
         </p>
         <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
-          <a href="tel:+37061988009" class="btn btn-primary" style="padding: 0.75rem 1.5rem; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
-            📞 Skambinti +370 619 88009
-          </a>
+          <button type="button" onclick="openGiftModal(50, true)" class="btn btn-primary" style="padding: 0.75rem 1.5rem; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;">
+            📦 Užsakyti fizinį kuponą (+5 €) ➔
+          </button>
           <a href="kontaktai.html?tema=kuponas#contactForm" class="btn btn-secondary" style="padding: 0.75rem 1.5rem; font-weight: 700; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
-            ✉️ Rašyti žinutę
+            ✉️ Sąskaita įmonei / Klausimai
           </a>
         </div>
         <div style="margin-top: 1.15rem; font-size: 0.82rem; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.75rem;">
-          📍 Vieta: <strong>Pramonės g. 15, Šiauliai (2-as aukštas)</strong>
+          🚚 Siuntimas per 1–3 d.d. į visus Lietuvos paštomatus arba adresu
         </div>
       </div>
     </div>
@@ -3497,7 +3557,7 @@
       onActivityChange();
     }
 
-    /* DOVANŲ KUPONAI (LAISVAI PASIRENKAMA SUMA) */
+    /* DOVANŲ KUPONAI (LAISVAI PASIRENKAMA SUMA IR FIZINIO KUPONO PASIRINKIMAS) */
     function toggleGiftRecipient() {
       const isDirect = document.getElementById('giftIsDirect')?.checked;
       const box = document.getElementById('giftRecipientBox');
@@ -3508,8 +3568,65 @@
       if (rEmail) rEmail.required = !!isDirect;
     }
 
-    function onCustomAmountInput(val) {
-      let amount = Number(val);
+    function toggleGiftPhysical() {
+      const isPhysical = !!document.getElementById('giftIsPhysical')?.checked;
+      const box = document.getElementById('giftPhysicalDetails');
+      if (box) box.style.display = isPhysical ? 'block' : 'none';
+
+      const addressInput = document.getElementById('giftDeliveryAddress');
+      const nameInput = document.getElementById('giftDeliveryName');
+      const phoneInput = document.getElementById('giftDeliveryPhone');
+
+      if (addressInput) addressInput.required = isPhysical;
+      if (nameInput) nameInput.required = isPhysical;
+      if (phoneInput) phoneInput.required = isPhysical;
+
+      if (isPhysical) {
+        const buyerName = document.getElementById('giftBuyerName')?.value.trim();
+        const buyerPhone = document.getElementById('giftBuyerPhone')?.value.trim();
+        if (nameInput && !nameInput.value.trim() && buyerName) {
+          nameInput.value = buyerName;
+        }
+        if (phoneInput && !phoneInput.value.trim() && buyerPhone) {
+          phoneInput.value = buyerPhone;
+        }
+      }
+
+      updateGiftPriceDisplay();
+    }
+
+    function onDeliveryMethodChange(method) {
+      const label = document.getElementById('giftDeliveryAddressLabel');
+      const input = document.getElementById('giftDeliveryAddress');
+      const hint = document.getElementById('giftDeliveryAddressHint');
+      if (!label || !input) return;
+
+      if (method === 'Pristatymas adresu') {
+        label.textContent = 'Pristatymo adresas (į namus / biurą) *';
+        input.placeholder = 'Gatvė, namo/buto nr., Miestas, Pašto kodas';
+        if (hint) hint.textContent = 'Nurodykite tikslų adresą, kur kurjeris turėtų pristatyti dovanų kuponą.';
+      } else if (method === 'Omniva paštomatas') {
+        label.textContent = 'Konkretus Omniva paštomatas *';
+        input.placeholder = 'Pvz.: Šiaulių Akropolio Omniva paštomatas (Aido g. 8, Šiauliai)';
+        if (hint) hint.textContent = 'Nurodykite pageidaujamą Omniva paštomatą (pvz., prekybos centrą, adresą ar paštomato pavadinimą).';
+      } else if (method === 'DPD paštomatas') {
+        label.textContent = 'Konkretus DPD paštomatas *';
+        input.placeholder = 'Pvz.: DPD paštomatas IKI Tilžė, Tilžės g. 225, Šiauliai';
+        if (hint) hint.textContent = 'Nurodykite pageidaujamą DPD paštomatą ar Pickup tašką.';
+      } else if (method === 'LP Express paštomatas') {
+        label.textContent = 'Konkretus LP Express paštomatas *';
+        input.placeholder = 'Pvz.: LP EXPRESS paštomatas Maxima, Architektų g. 18, Šiauliai';
+        if (hint) hint.textContent = 'Nurodykite pageidaujamą LP Express (Smartpost) paštomatą.';
+      } else {
+        label.textContent = 'Paštomatas arba pristatymo adresas *';
+        input.placeholder = 'Miestas, paštomato pavadinimas arba adresas';
+        if (hint) hint.textContent = 'Nurodykite pageidaujamą atsiėmimo vietą.';
+      }
+    }
+
+    function updateGiftPriceDisplay() {
+      const customInput = document.getElementById('giftCustomAmount');
+      let amount = Number(customInput?.value || document.getElementById('giftAmount')?.value || 50);
       if (isNaN(amount) || amount < 0) amount = 0;
 
       const hiddenAmt = document.getElementById('giftAmount');
@@ -3517,9 +3634,40 @@
       const hiddenTitle = document.getElementById('giftTitle');
       if (hiddenTitle) hiddenTitle.value = 'Dovanų Kuponas (' + amount + ' €)';
 
+      const isPhysical = !!document.getElementById('giftIsPhysical')?.checked;
+      const shippingFee = isPhysical ? 5 : 0;
+
+      // Akcija (jei aktyvi)
+      const promo = (window.SITE_SETTINGS && window.SITE_SETTINGS.promo) ? window.SITE_SETTINGS.promo : null;
+      const isPromoActive = promo && promo.enabled && (new Date(promo.end_time).getTime() > Date.now()) && (promo.apply_to_coupons !== false);
+      const discount = isPromoActive ? (Number(promo.discount) || 5) : 0;
+
+      const basePriceAfterDiscount = Math.max(0, amount - discount);
+      const totalToPay = basePriceAfterDiscount + shippingFee;
+
       const priceDisp = document.getElementById('giftPriceDisplay');
       if (priceDisp) {
-        priceDisp.innerHTML = `<span style="color:var(--accent); font-weight:800;">${amount} €</span>`;
+        priceDisp.innerHTML = `<span style="color:var(--accent); font-weight:800;">${totalToPay.toFixed(2).replace('.00', '')} €</span>`;
+      }
+
+      const breakdown = document.getElementById('giftBreakdown');
+      if (breakdown) {
+        if (isPhysical || discount > 0) {
+          breakdown.style.display = 'block';
+          let parts = [];
+          if (discount > 0) {
+            parts.push(`Kupono vertė: ${amount} € (-${discount} € akcija)`);
+          } else {
+            parts.push(`Kupono vertė: ${amount} €`);
+          }
+          if (isPhysical) {
+            parts.push(`Fizinis kuponas su siuntimu: +5.00 €`);
+          }
+          breakdown.innerHTML = parts.join(' + ') + ` = <strong>${totalToPay.toFixed(2).replace('.00', '')} €</strong>`;
+        } else {
+          breakdown.style.display = 'none';
+          breakdown.textContent = '';
+        }
       }
 
       const modalTitle = document.getElementById('giftModalTitle');
@@ -3529,11 +3677,15 @@
 
       const submitBtn = document.getElementById('giftSubmitBtn');
       if (submitBtn) {
-        submitBtn.innerHTML = `Apmokėti <strong>${amount} €</strong> per el. bankininkystę ➔`;
+        submitBtn.innerHTML = `Apmokėti <strong>${totalToPay.toFixed(2).replace('.00', '')} €</strong> per el. bankininkystę ➔`;
       }
     }
 
-    function openGiftModal(amount) {
+    function onCustomAmountInput(val) {
+      updateGiftPriceDisplay();
+    }
+
+    function openGiftModal(amount, makePhysical = false) {
       let initialAmt = Number(amount) || Number(document.getElementById('giftCardQuickAmount')?.value) || 50;
       if (initialAmt < 10) initialAmt = 50;
 
@@ -3541,12 +3693,16 @@
       const form = document.getElementById('giftForm');
       const successBox = document.getElementById('giftSuccess');
       const customInput = document.getElementById('giftCustomAmount');
+      const physicalCb = document.getElementById('giftIsPhysical');
 
       if (form) form.style.display = 'block';
       if (successBox) successBox.style.display = 'none';
 
       if (customInput) customInput.value = initialAmt;
-      onCustomAmountInput(initialAmt);
+      if (physicalCb) {
+        physicalCb.checked = !!makePhysical;
+      }
+      toggleGiftPhysical();
       initGiftBankSelection();
 
       if (modal) {
@@ -3600,10 +3756,40 @@
         return;
       }
 
-      const title = 'Dovanų Kuponas (' + amount + ' €)';
+      const isPhysical = !!document.getElementById('giftIsPhysical')?.checked;
+      let deliveryMethod = 'Omniva paštomatas';
+      let deliveryAddress = '';
+      let deliveryName = '';
+      let deliveryPhone = '';
+      let deliveryNotes = '';
+
+      if (isPhysical) {
+        deliveryMethod = document.getElementById('giftDeliveryMethod')?.value || 'Omniva paštomatas';
+        deliveryAddress = document.getElementById('giftDeliveryAddress')?.value.trim() || '';
+        deliveryName = document.getElementById('giftDeliveryName')?.value.trim() || '';
+        deliveryPhone = document.getElementById('giftDeliveryPhone')?.value.trim() || '';
+        deliveryNotes = document.getElementById('giftDeliveryNotes')?.value.trim() || '';
+
+        if (!deliveryAddress) {
+          alert('Prašome nurodyti paštomato pavadinimą arba pristatymo adresą fiziniam kuponui gauti.');
+          document.getElementById('giftDeliveryAddress')?.focus();
+          return;
+        }
+        if (!deliveryPhone) {
+          alert('Prašome nurodyti gavėjo telefono numerį siuntos atsiėmimo SMS žinutei.');
+          document.getElementById('giftDeliveryPhone')?.focus();
+          return;
+        }
+      }
+
+      const title = 'Dovanų Kuponas (' + amount + ' €)' + (isPhysical ? ' su fiziniu siuntimu' : '');
       const buyerName = document.getElementById('giftBuyerName').value.trim();
       const buyerPhone = document.getElementById('giftBuyerPhone').value.trim();
       const buyerEmail = document.getElementById('giftBuyerEmail').value.trim();
+
+      if (!deliveryName && isPhysical) {
+        deliveryName = buyerName;
+      }
 
       const isDirectGift = !!document.getElementById('giftIsDirect')?.checked;
       const recipientName = isDirectGift ? (document.getElementById('giftRecipientName')?.value.trim() || '') : '';
@@ -3633,6 +3819,12 @@
           recipientName,
           recipientEmail,
           greeting,
+          isPhysical,
+          deliveryMethod,
+          deliveryAddress,
+          deliveryName,
+          deliveryPhone,
+          deliveryNotes,
           opay_channel: opayChannel
         };
 
@@ -3670,12 +3862,14 @@
 
         const code = data.coupon?.code || ('TH-KUP-' + Math.floor(1000 + Math.random() * 9000));
         const finalEmail = isDirectGift ? recipientEmail : buyerEmail;
+        const paidPriceText = data.coupon?.paid_price ? data.coupon.paid_price + ' €' : amount + ' €';
 
         summaryText.innerHTML = `
           <strong>Kupono kodas:</strong> <span style="font-size:1.35rem; color:var(--accent); font-weight:800; letter-spacing:1px;">${code}</span><br>
-          <strong>Kupono vertė:</strong> ${amount} €<br>
+          <strong>Kupono vertė:</strong> ${amount} € (Mokėta: ${paidPriceText})<br>
           <strong>Pirkėjas:</strong> ${buyerName}<br>
           ${isDirectGift ? '<strong>Gavėjas:</strong> ' + recipientName + ' (' + recipientEmail + ')<br>' : ''}
+          ${isPhysical ? '<div style="background:rgba(184,20,27,0.1); border:1px solid rgba(184,20,27,0.3); border-radius:8px; padding:10px 14px; margin:10px 0; font-size:0.9rem;">📦 <strong>Fizinis kuponas:</strong> bus išsiųstas per <strong>' + deliveryMethod + '</strong> į <strong>' + deliveryAddress + '</strong> (Gavėjas: ' + (deliveryName || buyerName) + ', ' + deliveryPhone + '). Pristatymas per 1–3 d.d.</div>' : ''}
           <strong>Galiojimas:</strong> 6 mėnesiai nuo pirkimo datos<br><br>
           <span style="color:#4ade80; font-weight:700;">✓ Dovanų kuponas sėkmingai paruoštas ir išsiųstas į el. paštą <strong>${finalEmail}</strong>!</span><br><br>
           <div style="margin-top: 12px; margin-bottom: 8px;">

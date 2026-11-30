@@ -816,6 +816,24 @@ function renderVoucherHtml($coupon) {
     $introGreeting = '<p style="font-size: 16px; margin-top: 0;">Sveiki!</p>
     <p style="font-size: 15px; color: #334155;">Nuoširdžiai dėkojame, kad įsigijote pramogų erdvės <strong>„ThrowHouse Šiauliai“</strong> dovanų kuponą!</p>';
 
+    $physicalHtml = '';
+    if (!empty($coupon['is_physical'])) {
+        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'Omniva paštomatas');
+        $delAddr = htmlspecialchars($coupon['delivery_address'] ?? '');
+        $delName = htmlspecialchars($coupon['delivery_name'] ?? '');
+        $delPhone = htmlspecialchars($coupon['delivery_phone'] ?? '');
+        $physicalHtml = '
+      <!-- FIZINIO KUPONO PRISTATYMO INFORMACIJA -->
+      <div style="background-color: #f0fdf4; border: 1px solid #bbf7d0; border-left: 4px solid #10b981; border-radius: 0 10px 10px 0; padding: 16px; margin: 16px 0; color: #1e293b; font-size: 14px;">
+        <span style="font-weight: 800; color: #065f46; font-size: 15px; display: block; margin-bottom: 6px;">📦 PASIRINKTAS FIZINIS DOVANŲ KUPONAS SU SIUNTIMU</span>
+        Aukštos kokybės spausdintas dovanų kuponas su firminiu dovanų vokeliu jau ruošiamas išsiuntimui:<br>
+        • <strong>Pristatymo būdas:</strong> ' . $delMethod . '<br>
+        • <strong>Pristatymo vieta / adresas:</strong> ' . $delAddr . '<br>
+        • <strong>Gavėjas:</strong> ' . ($delName ?: 'Pirkėjas') . ' (tel. ' . $delPhone . ')<br>
+        <span style="color: #059669; font-weight: 700; display: inline-block; margin-top: 6px;">🚚 Siunta bus išsiųsta per 1–2 d.d. Kai siunta pasieks paštomatą ar kurjeris artės, gausite SMS žinutę!</span>
+      </div>';
+    }
+
     return '<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
@@ -830,6 +848,7 @@ function renderVoucherHtml($coupon) {
 
     <div style="padding: 24px; line-height: 1.6; font-size: 15px; color: #334155;">
       ' . $introGreeting . '
+      ' . $physicalHtml . '
 
       <!-- PRISEGTO PDF PRANEŠIMAS -->
       <div style="background-color: #fffbeb; border: 1px solid #fed7aa; border-radius: 10px; padding: 14px 16px; margin: 16px 0; color: #b91c1c; font-size: 14px; text-align: center;">
@@ -927,6 +946,7 @@ function renderVoucherBuyerReceiptHtml($coupon) {
         • Kupono kodas: <strong>' . $code . '</strong><br>
         • Kupono vertė: <strong>' . $amount . ' €</strong><br>
         • Gavėjas: <strong>' . $targetName . '</strong> (' . $targetEmail . ')<br>
+        ' . (!empty($coupon['is_physical']) ? '• Pristatymas: <strong>Fizinis kuponas (' . htmlspecialchars($coupon['delivery_method'] ?? 'Omniva') . ') į ' . htmlspecialchars($coupon['delivery_address'] ?? '') . '</strong> (siunta bus išsiųsta per 1–2 d.d.)<br>' : '') . '
         • Galioja 6 mėn. iki: <strong>' . $expiresAt . '</strong>
       </div>
 
@@ -958,6 +978,36 @@ function renderVoucherAdminHtml($coupon) {
     $createdDate = htmlspecialchars($coupon['created_at'] ?? date('Y-m-d H:i'));
     $baseUrl = getThrowHouseBaseUrl();
 
+    $adminPhysicalAlert = '';
+    if (!empty($coupon['is_physical'])) {
+        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'Omniva paštomatas');
+        $delAddr = htmlspecialchars($coupon['delivery_address'] ?? '');
+        $delName = htmlspecialchars($coupon['delivery_name'] ?? $buyer);
+        $delPhone = htmlspecialchars($coupon['delivery_phone'] ?? '');
+        $delNotes = htmlspecialchars($coupon['delivery_notes'] ?? '');
+        $paidPrice = htmlspecialchars($coupon['paid_price'] ?? ($amount + 5));
+
+        $adminPhysicalAlert = '
+      <!-- ALERT: FIZINIS KUPONAS REIKALAUJA IŠSIUNTIMO -->
+      <div style="background-color: #fff7ed; border: 2px solid #ea580c; border-radius: 12px; padding: 18px 20px; margin-bottom: 20px; color: #7c2d12;">
+        <div style="font-size: 17px; font-weight: 900; color: #c2410c; margin-bottom: 8px;">
+          📦 DĖMESIO: BŪTINA IŠSIŲSTI FIZINĮ KUPONĄ!
+        </div>
+        <div style="font-size: 14px; line-height: 1.6; color: #431407;">
+          Klientas užsakė <strong>fizinį spausdintą dovanų kuponą (+5.00 € siuntimo mokestis)</strong>.<br>
+          • <strong>Pristatymo būdas:</strong> ' . $delMethod . '<br>
+          • <strong>Paštomatas / Adresas:</strong> ' . $delAddr . '<br>
+          • <strong>Gavėjas siuntai:</strong> ' . $delName . '<br>
+          • <strong>Gavėjo tel. nr. (SMS):</strong> <strong style="color: #c2410c; font-size: 15px;">' . $delPhone . '</strong><br>
+          ' . ($delNotes ? '• <strong>Papildoma pastaba:</strong> <em>' . $delNotes . '</em><br>' : '') . '
+          • <strong>Bendra suma (su siuntimu):</strong> ' . $paidPrice . ' €<br>
+          <div style="margin-top: 10px; padding: 10px 14px; background: #ffedd5; border-radius: 8px; font-weight: bold; font-size: 13px; color: #9a3412;">
+            👉 Veiksmas: Atspausdinkite prisegtą PDF kuponą, įdėkite į vokelį ir išsiųskite į nurodytą paštomatą / adresą!
+          </div>
+        </div>
+      </div>';
+    }
+
     return '<!DOCTYPE html>
 <html>
 <head><meta charset="utf-8"></head>
@@ -973,6 +1023,7 @@ function renderVoucherAdminHtml($coupon) {
     </div>
 
     <div style="padding: 24px; font-size: 14px; line-height: 1.6; color: #334155;">
+      ' . $adminPhysicalAlert . '
       
       <div style="background: linear-gradient(135deg, #1c1713 0%, #0c0a09 100%); border-radius: 12px; padding: 16px 20px; color: #ffffff; margin-bottom: 18px; border: 1px solid rgba(184, 20, 27, 0.35);">
         <span style="font-size: 11px; color: #b8141b; font-weight: 800; text-transform: uppercase; letter-spacing: 1px; display: block;">Kupono kodas</span>

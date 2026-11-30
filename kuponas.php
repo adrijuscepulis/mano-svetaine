@@ -29,6 +29,13 @@ $recipientName = htmlspecialchars(trim($input['recipientName'] ?? ''));
 $recipientEmail = filter_var(trim($input['recipientEmail'] ?? ''), FILTER_VALIDATE_EMAIL);
 $greeting = htmlspecialchars(trim($input['greeting'] ?? ''));
 
+$isPhysical = !empty($input['isPhysical']);
+$deliveryMethod = htmlspecialchars(trim($input['deliveryMethod'] ?? 'Omniva paštomatas'));
+$deliveryAddress = htmlspecialchars(trim($input['deliveryAddress'] ?? ''));
+$deliveryName = htmlspecialchars(trim($input['deliveryName'] ?? ''));
+$deliveryPhone = htmlspecialchars(trim($input['deliveryPhone'] ?? ''));
+$deliveryNotes = htmlspecialchars(trim($input['deliveryNotes'] ?? ''));
+
 $opayChannel = htmlspecialchars(trim($input['opay_channel'] ?? ''));
 
 // Būtini laukai
@@ -40,6 +47,20 @@ if (!$buyerName || !$buyerPhone || !$buyerEmail) {
 if ($isDirectGift && (!$recipientName || !$recipientEmail)) {
     echo json_encode(['success' => false, 'message' => 'Jei siunčiate dovaną tiesiai gavėjui, nurodykite gavėjo vardą ir el. pašto adresą.']);
     exit;
+}
+
+if ($isPhysical) {
+    if (!$deliveryAddress) {
+        echo json_encode(['success' => false, 'message' => 'Prašome nurodyti paštomato pavadinimą arba pristatymo adresą fiziniam kuponui gauti.']);
+        exit;
+    }
+    if (!$deliveryPhone) {
+        echo json_encode(['success' => false, 'message' => 'Prašome nurodyti telefono numerį siuntos atsiėmimo SMS pranešimui.']);
+        exit;
+    }
+    if (!$deliveryName) {
+        $deliveryName = $buyerName;
+    }
 }
 
 require_once __DIR__ . '/opay_helper.php';
@@ -56,7 +77,8 @@ if (file_exists(__DIR__ . '/nustatymai_db.json')) {
 $promo = $settings['promo'] ?? null;
 $isPromoActive = !empty($promo['enabled']) && !empty($promo['end_time']) && ($promo['apply_to_coupons'] !== false) && (strtotime($promo['end_time']) > time());
 $promoDiscount = $isPromoActive ? floatval($promo['discount'] ?? 5) : 0;
-$paidPrice = max(0, $amount - $promoDiscount);
+$shippingFee = $isPhysical ? 5.00 : 0.00;
+$paidPrice = max(0, $amount - $promoDiscount) + $shippingFee;
 
 $dataFile = __DIR__ . '/kuponai.json';
 $dataDbFile = __DIR__ . '/kuponai_db.json';
@@ -86,13 +108,26 @@ $expiresAt = date('Y-m-d', strtotime('+6 months'));
 $opayCfg = loadOpayConfig();
 $isOpayActive = !empty($opayCfg['opay_enabled']) && !empty($opayCfg['website_id']) && !empty($opayCfg['signature_password']);
 
+$couponTargetType = $title ?: ($amount >= 50 ? 'KOMBO Kuponas' : 'Pramogos Kuponas');
+if ($isPhysical && strpos($couponTargetType, 'Fizinis') === false) {
+    $couponTargetType .= ' (Fizinis su siuntimu)';
+}
+
 $coupon = [
     'id' => $code,
     'code' => $code,
     'amount' => $amount,
     'paid_price' => $paidPrice,
     'promo_discount' => $promoDiscount,
-    'target_type' => $title,
+    'is_physical' => $isPhysical,
+    'shipping_fee' => $shippingFee,
+    'delivery_method' => $isPhysical ? $deliveryMethod : null,
+    'delivery_address' => $isPhysical ? $deliveryAddress : null,
+    'delivery_name' => $isPhysical ? $deliveryName : null,
+    'delivery_phone' => $isPhysical ? $deliveryPhone : null,
+    'delivery_notes' => $isPhysical ? $deliveryNotes : null,
+    'delivery_status' => $isPhysical ? 'Laukiama išsiuntimo' : null,
+    'target_type' => $couponTargetType,
     'buyer' => "$buyerName ($buyerPhone)",
     'buyer_email' => $buyerEmail,
     'recipient' => ($isDirectGift && $recipientName) ? $recipientName : $buyerName,
@@ -188,7 +223,7 @@ if ($isDirectGift && $recipientEmail && strcasecmp($buyerEmail, $recipientEmail)
 // 3. Pranešimas administratoriui
 $emailCfg = loadEmailConfig();
 $adminEmail = !empty($emailCfg['admin_email']) ? $emailCfg['admin_email'] : 'info@throwhouse.lt';
-$subAdmin = "🎁 Naujas dovanų kuponas [$code] ($amount €) - $buyerName";
+$subAdmin = ($isPhysical ? "📦 [FIZINIS SU SIUNTIMU] " : "🎁 ") . "Naujas dovanų kuponas [$code] ($amount €) - $buyerName";
 $adminHtml = renderVoucherAdminHtml($coupon);
 sendThrowHouseMail($adminEmail, $subAdmin, $adminHtml, $buyerEmail, 'ThrowHouse Kuponai', $pdfAttachment);
 

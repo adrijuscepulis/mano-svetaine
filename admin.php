@@ -575,6 +575,29 @@ if (!empty($_SESSION['admin_logged'])) {
         exit;
     }
 
+    // 4c. Keisti fizinio kupono siuntimo būseną (Laukiama išsiuntimo / Išsiųsta)
+    if (isset($_POST['action']) && $_POST['action'] === 'toggle_delivery_status') {
+        $code = trim($_POST['coupon_code'] ?? '');
+        $newStatus = '';
+        foreach ($coupons as &$c) {
+            if (($c['code'] ?? '') === $code) {
+                $currentStatus = $c['delivery_status'] ?? 'Laukiama išsiuntimo';
+                $c['delivery_status'] = ($currentStatus === 'Išsiųsta') ? 'Laukiama išsiuntimo' : 'Išsiųsta';
+                $newStatus = $c['delivery_status'];
+                if ($newStatus === 'Išsiųsta') {
+                    $c['shipped_at'] = date('Y-m-d H:i');
+                } else {
+                    unset($c['shipped_at']);
+                }
+                break;
+            }
+        }
+        saveCouponsData($kupFile, $kupDbFile, $coupons);
+        $_SESSION['admin_flash'] = "Fizinio kupono ($code) siuntimo būsena pakeista į: $newStatus.";
+        header('Location: admin.php?tab=kuponai');
+        exit;
+    }
+
     // 5. Rankinis kupono sukūrimas iš admin panelės
     if (isset($_POST['action']) && $_POST['action'] === 'create_coupon') {
         $amount = intval($_POST['amount'] ?? 25);
@@ -2153,15 +2176,39 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
                   </tr>
                 <?php else: ?>
                   <?php foreach (array_reverse($coupons) as $c): 
-                    $searchData = strtolower(($c['code'] ?? '') . ' ' . ($c['buyer'] ?? '') . ' ' . ($c['recipient'] ?? '') . ' ' . ($c['amount'] ?? '') . ' ' . ($c['target_type'] ?? '') . ' ' . ($c['greeting'] ?? '') . ' ' . ($c['status'] ?? ''));
+                    $searchData = strtolower(
+                      ($c['code'] ?? '') . ' ' . 
+                      ($c['buyer'] ?? '') . ' ' . 
+                      ($c['recipient'] ?? '') . ' ' . 
+                      ($c['amount'] ?? '') . ' ' . 
+                      ($c['target_type'] ?? '') . ' ' . 
+                      ($c['greeting'] ?? '') . ' ' . 
+                      ($c['delivery_method'] ?? '') . ' ' . 
+                      ($c['delivery_address'] ?? '') . ' ' . 
+                      ($c['delivery_name'] ?? '') . ' ' . 
+                      ($c['delivery_phone'] ?? '') . ' ' . 
+                      ($c['delivery_status'] ?? '') . ' ' . 
+                      ($c['status'] ?? '')
+                    );
+                    $isPhysical = !empty($c['is_physical']);
+                    $delStatus = $c['delivery_status'] ?? 'Laukiama išsiuntimo';
+                    $isShipped = ($delStatus === 'Išsiųsta');
                   ?>
                     <tr class="coupon-item-row" data-search="<?= htmlspecialchars($searchData) ?>">
                       <td>
                         <strong style="font-family:'Outfit'; font-size:1.05rem; letter-spacing:0.05em; color:var(--accent);">
                           <?= htmlspecialchars($c['code'] ?? '') ?>
                         </strong>
+                        <?php if ($isPhysical): ?>
+                          <br><span style="display:inline-block; margin-top:4px; background:rgba(234,88,12,0.15); color:#ea580c; border:1px solid rgba(234,88,12,0.35); font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:4px;">📦 Fizinis (+5 €)</span>
+                        <?php endif; ?>
                       </td>
-                      <td><strong style="font-size: 1.1rem;"><?= htmlspecialchars($c['amount'] ?? '') ?> €</strong></td>
+                      <td>
+                        <strong style="font-size: 1.1rem;"><?= htmlspecialchars($c['amount'] ?? '') ?> €</strong>
+                        <?php if (!empty($c['paid_price'])): ?>
+                          <br><span style="font-size: 0.75rem; color: #94a3b8;" title="Galutinė sumokėta kaina">Mokėta: <?= htmlspecialchars($c['paid_price']) ?> €</span>
+                        <?php endif; ?>
+                      </td>
                       <td>
                         <strong><?= htmlspecialchars($c['buyer'] ?? 'Nenurodyta') ?></strong>
                         <?php if (!empty($c['recipient'])): ?>
@@ -2173,18 +2220,52 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
                         <?php if (!empty($c['greeting'])): ?>
                           <br><span style="font-size: 0.75rem; color: #94a3b8; font-style: italic;">„<?= htmlspecialchars($c['greeting']) ?>“</span>
                         <?php endif; ?>
+
+                        <?php if ($isPhysical): ?>
+                          <div style="margin-top: 6px; padding: 6px 9px; background: rgba(234, 88, 12, 0.08); border: 1px solid rgba(234, 88, 12, 0.25); border-radius: 6px; font-size: 0.78rem; line-height: 1.45;">
+                            <strong style="color: #ea580c;">📦 SIUNTIMO DUOMENYS:</strong><br>
+                            • <strong>Būdas:</strong> <?= htmlspecialchars($c['delivery_method'] ?? 'Omniva') ?><br>
+                            • <strong>Adresas / Paštomatas:</strong> <span style="color: #fff;"><?= htmlspecialchars($c['delivery_address'] ?? 'Nenurodyta') ?></span><br>
+                            • <strong>Gavėjas:</strong> <?= htmlspecialchars($c['delivery_name'] ?? $c['buyer'] ?? '') ?> (tel. <a href="tel:<?= htmlspecialchars($c['delivery_phone'] ?? '') ?>" style="color:#60a5fa;"><?= htmlspecialchars($c['delivery_phone'] ?? '') ?></a>)
+                            <?php if (!empty($c['delivery_notes'])): ?>
+                              <br>• <strong>Pastaba:</strong> <em><?= htmlspecialchars($c['delivery_notes']) ?></em>
+                            <?php endif; ?>
+                          </div>
+                        <?php endif; ?>
                       </td>
                       <td><?= htmlspecialchars($c['expires_at'] ?? '') ?></td>
                       <td>
-                        <span class="badge <?= ($c['status'] ?? '') === 'Aktyvus' ? 'badge-success' : 'badge-canceled' ?>">
+                        <span class="badge <?= ($c['status'] ?? '') === 'Aktyvus' || strpos($c['status'] ?? '', 'Aktyvus') !== false ? 'badge-success' : 'badge-canceled' ?>">
                           <?= htmlspecialchars($c['status'] ?? 'Aktyvus') ?>
                         </span>
+
+                        <?php if ($isPhysical): ?>
+                          <div style="margin-top: 6px;">
+                            <span class="badge <?= $isShipped ? 'badge-success' : 'badge-pending' ?>" style="font-size: 0.72rem; padding: 2px 7px;">
+                              <?= $isShipped ? '🚚 Išsiųsta' : '⏳ Laukiama išsiuntimo' ?>
+                            </span>
+                            <?php if (!empty($c['shipped_at'])): ?>
+                              <span style="font-size: 0.7rem; color: #94a3b8; display: block; margin-top: 2px;">Išsiųsta: <?= htmlspecialchars($c['shipped_at']) ?></span>
+                            <?php endif; ?>
+                          </div>
+                        <?php endif; ?>
                       </td>
                       <td>
                         <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
                           <a href="kuponas_print.php?code=<?= urlencode($c['code'] ?? '') ?>" target="_blank" class="btn btn-secondary" style="font-size: 0.75rem; padding: 0.35rem 0.6rem; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;" title="Atidaryti kuponą peržiūrai ir spausdinimui">
                             🖨️ PDF
                           </a>
+                          
+                          <?php if ($isPhysical): ?>
+                            <form method="POST" style="margin: 0;">
+                              <input type="hidden" name="action" value="toggle_delivery_status">
+                              <input type="hidden" name="coupon_code" value="<?= htmlspecialchars($c['code'] ?? '') ?>">
+                              <button type="submit" class="btn <?= $isShipped ? 'btn-secondary' : 'btn-primary' ?>" style="font-size: 0.72rem; padding: 0.35rem 0.55rem; <?= !$isShipped ? 'background:#ea580c; border-color:#c2410c;' : '' ?>" title="Pakeisti fizinio kupono išsiuntimo būseną">
+                                <?= $isShipped ? '↩️ Grąžinti' : '📦 Išsiųsta' ?>
+                              </button>
+                            </form>
+                          <?php endif; ?>
+
                           <form method="POST" style="margin: 0;">
                             <input type="hidden" name="action" value="toggle_coupon">
                             <input type="hidden" name="coupon_code" value="<?= htmlspecialchars($c['code'] ?? '') ?>">
