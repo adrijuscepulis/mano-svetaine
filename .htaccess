@@ -39,8 +39,17 @@ DirectoryIndex index.html index.php
   </IfModule>
 </FilesMatch>
 
-# Išimtis viešam nustatymų failui nustatymai.json
+# Išimtis viešiems failams nustatymai.json ir lpexpress_terminals.json
 <Files "nustatymai.json">
+  <IfModule mod_authz_core.c>
+    Require all granted
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Allow from all
+  </IfModule>
+</Files>
+
+<Files "lpexpress_terminals.json">
   <IfModule mod_authz_core.c>
     Require all granted
   </IfModule>

@@ -3461,6 +3461,7 @@
     </div>
   </footer>
 
+  <script src="lpexpress_terminals.js?v=20261201"></script>
   <script>
     // Mobilus meniu
     const navToggle = document.getElementById('navToggle');
@@ -3590,13 +3591,18 @@
 
       const citySel = document.getElementById('giftLpCity');
       const sel = document.getElementById('giftLpSelect');
-      if (citySel) citySel.innerHTML = '<option value="">Kraunamas miestų sąrašas...</option>';
-      if (sel) sel.innerHTML = '<option value="">Kraunamas paštomatų sąrašas...</option>';
 
       try {
-        const res = await fetch('lpexpress_terminals.json?v=20261201');
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const list = await res.json();
+        let list = null;
+        if (Array.isArray(window.LP_EXPRESS_TERMINALS) && window.LP_EXPRESS_TERMINALS.length > 0) {
+          list = window.LP_EXPRESS_TERMINALS;
+        } else {
+          if (citySel) citySel.innerHTML = '<option value="">Kraunamas miestų sąrašas...</option>';
+          if (sel) sel.innerHTML = '<option value="">Kraunamas paštomatų sąrašas...</option>';
+          const res = await fetch('lpexpress_terminals.json?v=20261201');
+          if (!res.ok) throw new Error('HTTP ' + res.status);
+          list = await res.json();
+        }
 
         if (list && Array.isArray(list) && list.length > 0) {
           lpTerminalsData = list;
@@ -3607,12 +3613,18 @@
         }
       } catch (err) {
         console.error('Klaida kraunant LP Express paštomatus:', err);
-        if (sel) sel.innerHTML = '<option value="">Nepavyko užkrauti sąrašo – įrašykite paštomatą žemiau.</option>';
+        if (citySel) citySel.innerHTML = '<option value="">Nepavyko užkrauti sąrašo</option>';
+        if (sel) sel.innerHTML = '<option value="">Įrašykite paštomatą žemiau.</option>';
         const manualBox = document.getElementById('giftManualAddressBox');
         if (manualBox) manualBox.style.display = 'block';
       } finally {
         lpTerminalsLoading = false;
       }
+    }
+
+    // Iš anksto paruošiame miestų ir paštomatų sąrašus, jei JS failas jau užkrautas
+    if (Array.isArray(window.LP_EXPRESS_TERMINALS) && window.LP_EXPRESS_TERMINALS.length > 0) {
+      loadLpTerminals();
     }
 
     function initLpCityDropdown() {
