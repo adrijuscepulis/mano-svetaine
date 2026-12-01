@@ -30,7 +30,7 @@ $recipientEmail = filter_var(trim($input['recipientEmail'] ?? ''), FILTER_VALIDA
 $greeting = htmlspecialchars(trim($input['greeting'] ?? ''));
 
 $isPhysical = !empty($input['isPhysical']);
-$deliveryMethod = 'LP Express (Unisend) paštomatas';
+$deliveryMethod = 'LP Express paštomatas';
 $deliveryAddress = htmlspecialchars(trim($input['deliveryAddress'] ?? ''));
 $deliveryName = htmlspecialchars(trim($input['deliveryName'] ?? ''));
 $deliveryPhone = htmlspecialchars(trim($input['deliveryPhone'] ?? ''));
@@ -51,7 +51,7 @@ if ($isDirectGift && (!$recipientName || !$recipientEmail)) {
 
 if ($isPhysical) {
     if (!$deliveryAddress) {
-        echo json_encode(['success' => false, 'message' => 'Prašome pasirinkti LP Express (Unisend) paštomatą fiziniam kuponui gauti.']);
+        echo json_encode(['success' => false, 'message' => 'Prašome pasirinkti LP Express paštomatą fiziniam kuponui gauti.']);
         exit;
     }
     if (!$deliveryPhone) {

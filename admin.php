@@ -2224,7 +2224,7 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
                         <?php if ($isPhysical): ?>
                           <div style="margin-top: 6px; padding: 6px 9px; background: rgba(234, 88, 12, 0.08); border: 1px solid rgba(234, 88, 12, 0.25); border-radius: 6px; font-size: 0.78rem; line-height: 1.45;">
                             <strong style="color: #ea580c;">📦 SIUNTIMO DUOMENYS:</strong><br>
-                            • <strong>Būdas:</strong> <?= htmlspecialchars($c['delivery_method'] ?? 'LP Express (Unisend) paštomatas') ?><br>
+                            • <strong>Būdas:</strong> <?= htmlspecialchars($c['delivery_method'] ?? 'LP Express paštomatas') ?><br>
                             • <strong>Paštomatas:</strong> <span style="color: #fff;"><?= htmlspecialchars($c['delivery_address'] ?? 'Nenurodyta') ?></span><br>
                             • <strong>Gavėjas:</strong> <?= htmlspecialchars($c['delivery_name'] ?? $c['buyer'] ?? '') ?> (tel. <a href="tel:<?= htmlspecialchars($c['delivery_phone'] ?? '') ?>" style="color:#60a5fa;"><?= htmlspecialchars($c['delivery_phone'] ?? '') ?></a>)
                             <?php if (!empty($c['delivery_notes'])): ?>

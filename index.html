@@ -2796,19 +2796,19 @@
                   <span style="background: rgba(255, 255, 255, 0.07); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: 700;">+3.00 € siuntimas</span>
                 </span>
                 <span style="font-size: 0.82rem; color: var(--text-gray); display: block; margin-top: 4px; line-height: 1.45;">
-                  Aukštos kokybės spausdintas dovanų kuponas su firminiu dovanų vokeliu (+5.00 €) ir pristatymu į pasirinktą LP Express (Unisend) paštomatą visoje Lietuvoje (+3.00 €). El. PDF versiją taip pat iškart gausite į el. paštą.
+                  Aukštos kokybės spausdintas dovanų kuponas su firminiu dovanų vokeliu (+5.00 €) ir pristatymu į pasirinktą LP Express paštomatą visoje Lietuvoje (+3.00 €).
                 </span>
               </div>
             </label>
 
             <div id="giftPhysicalDetails" style="display: none; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px dashed rgba(255,255,255,0.12);">
               <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent); margin-bottom: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                📦 Siuntimas į LP Express (Unisend) paštomatą (+3.00 €)
+                📦 Siuntimas į LP Express paštomatą (+3.00 €)
               </div>
 
-              <input type="hidden" id="giftDeliveryMethod" value="LP Express (Unisend) paštomatas">
+              <input type="hidden" id="giftDeliveryMethod" value="LP Express paštomatas">
 
-              <!-- LP EXPRESS (UNISEND) MIESTAS IR PAŠTOMATŲ SĄRAŠAS -->
+              <!-- LP EXPRESS MIESTAS IR PAŠTOMATŲ SĄRAŠAS -->
               <div id="giftLpBox" style="margin-bottom: 0.85rem;">
                 <div class="f-group" style="margin-bottom: 0.75rem;">
                   <label class="f-label" for="giftLpCity">1. Pasirinkite miestą *</label>
@@ -2818,7 +2818,7 @@
                 </div>
 
                 <div class="f-group" style="margin-bottom: 0;">
-                  <label class="f-label" for="giftLpSelect">2. Pasirinkite LP Express (Unisend) paštomatą *</label>
+                  <label class="f-label" for="giftLpSelect">2. Pasirinkite LP Express paštomatą *</label>
                   <select id="giftLpSelect" class="f-input" onchange="onLpLockerSelect(this.value)" style="cursor: pointer; background: #13171f; color: #fff; font-size: 0.9rem; line-height: 1.4;">
                     <option value="">Pirmiausia pasirinkite miestą...</option>
                   </select>
@@ -2831,7 +2831,7 @@
 
               <!-- ATSARGINIS RANKINIS LAUKAS (RODOMAS TIK JEI NEPAVYKTŲ UŽKRAUTI SĄRAŠO) -->
               <div id="giftManualAddressBox" class="f-group" style="display: none; margin-bottom: 0.85rem;">
-                <label class="f-label" id="giftDeliveryAddressLabel" for="giftDeliveryAddress">Konkretus LP Express (Unisend) paštomatas *</label>
+                <label class="f-label" id="giftDeliveryAddressLabel" for="giftDeliveryAddress">Konkretus LP Express paštomatas *</label>
                 <input type="text" id="giftDeliveryAddress" class="f-input" placeholder="Pvz.: Šiauliai, Akropolis – Aido g. 8">
               </div>
 
@@ -2977,7 +2977,7 @@
         <div style="font-size: 2rem; margin-bottom: 0.4rem;">📦 🎁</div>
         <h3 style="font-family: var(--font-head); font-size: 1.35rem; margin-bottom: 0.5rem; color: #ffffff;">Fizinis kuponas su siuntimu arba sąskaita įmonei</h3>
         <p style="color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.25rem;">
-          Fizinį aukštos kokybės spausdintą dovanų kuponą su prabangiu vokeliu (+5 €) saugiai siunčiame į pasirinktą LP Express (Unisend) paštomatą visoje Lietuvoje (+3 € siuntimas). Užsakyti galite tiesiogiai formoje viršuje, o įmonėms išrašome sąskaitas faktūras:
+          Fizinį aukštos kokybės spausdintą dovanų kuponą su prabangiu vokeliu (+5 €) saugiai siunčiame į pasirinktą LP Express paštomatą visoje Lietuvoje (+3 € siuntimas). Užsakyti galite tiesiogiai formoje viršuje, o įmonėms išrašome sąskaitas faktūras:
         </p>
         <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
           <button type="button" onclick="openGiftModal(50, true)" class="btn btn-primary" style="padding: 0.75rem 1.5rem; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;">
@@ -2988,7 +2988,7 @@
           </a>
         </div>
         <div style="margin-top: 1.15rem; font-size: 0.82rem; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.75rem;">
-          🚚 Siuntimas per 1–3 d.d. į visus Lietuvos LP Express (Unisend) paštomatus
+          🚚 Siuntimas per 1–3 d.d. į visus Lietuvos LP Express paštomatus
         </div>
       </div>
     </div>
@@ -3580,7 +3580,7 @@
       if (rEmail) rEmail.required = !!isDirect;
     }
 
-    /* LP EXPRESS (UNISEND) PAŠTOMATŲ INTEGRACIJA PAGAL MIESTUS */
+    /* LP EXPRESS PAŠTOMATŲ INTEGRACIJA PAGAL MIESTUS */
     let lpTerminalsData = null;
     let lpTerminalsLoading = false;
 
@@ -3864,7 +3864,7 @@
       }
 
       const isPhysical = !!document.getElementById('giftIsPhysical')?.checked;
-      let deliveryMethod = 'LP Express (Unisend) paštomatas';
+      let deliveryMethod = 'LP Express paštomatas';
       let deliveryAddress = '';
       let deliveryName = '';
       let deliveryPhone = '';
@@ -3881,7 +3881,7 @@
         deliveryNotes = document.getElementById('giftDeliveryNotes')?.value.trim() || '';
 
         if (!deliveryAddress) {
-          alert('Prašome pasirinkti norimą LP Express (Unisend) paštomatą iš sąrašo.');
+          alert('Prašome pasirinkti norimą LP Express paštomatą iš sąrašo.');
           document.getElementById('giftLpSelect')?.focus();
           return;
         }

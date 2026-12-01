@@ -409,7 +409,7 @@ if ($isCoupon) {
               <div style="background: rgba(184, 20, 27, 0.12); border: 1px solid rgba(184, 20, 27, 0.4); border-radius: 8px; padding: 12px 14px; margin-top: 12px; text-align: left;">
                 <strong style="color: var(--accent); font-size: 0.95rem; display: block; margin-bottom: 4px;">📦 Fizinio kupono siuntimo informacija:</strong>
                 <span style="font-size: 0.88rem; color: #cbd5e1; display: block; line-height: 1.5;">
-                  • Pristatymo būdas: <strong><?= htmlspecialchars($coupon['delivery_method'] ?? 'LP Express (Unisend) paštomatas') ?></strong><br>
+                  • Pristatymo būdas: <strong><?= htmlspecialchars($coupon['delivery_method'] ?? 'LP Express paštomatas') ?></strong><br>
                   • Siuntos gavėjas: <strong><?= htmlspecialchars($coupon['delivery_name'] ?? $coupon['buyer'] ?? '') ?></strong> (tel. <?= htmlspecialchars($coupon['delivery_phone'] ?? '') ?>)<br>
                   • Paštomatas: <strong><?= htmlspecialchars($coupon['delivery_address'] ?? '') ?></strong><br>
                   <span style="color: #4ade80; font-weight: 600; display: inline-block; margin-top: 4px;">🚚 Spausdintas kuponas su dovanų vokeliu bus išsiųstas per 1–2 d.d.!</span>

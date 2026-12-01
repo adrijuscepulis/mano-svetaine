@@ -818,7 +818,7 @@ function renderVoucherHtml($coupon) {
 
     $physicalHtml = '';
     if (!empty($coupon['is_physical'])) {
-        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'LP Express (Unisend) paštomatas');
+        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'LP Express paštomatas');
         $delAddr = htmlspecialchars($coupon['delivery_address'] ?? '');
         $delName = htmlspecialchars($coupon['delivery_name'] ?? '');
         $delPhone = htmlspecialchars($coupon['delivery_phone'] ?? '');
@@ -830,7 +830,7 @@ function renderVoucherHtml($coupon) {
         • <strong>Pristatymo būdas:</strong> ' . $delMethod . '<br>
         • <strong>Paštomatas:</strong> ' . $delAddr . '<br>
         • <strong>Gavėjas:</strong> ' . ($delName ?: 'Pirkėjas') . ' (tel. ' . $delPhone . ')<br>
-        <span style="color: #059669; font-weight: 700; display: inline-block; margin-top: 6px;">🚚 Siunta bus išsiųsta per 1–2 d.d. Kai siunta pasieks LP Express (Unisend) paštomatą, gausite SMS žinutę su atsiėmimo kodu!</span>
+        <span style="color: #059669; font-weight: 700; display: inline-block; margin-top: 6px;">🚚 Siunta bus išsiųsta per 1–2 d.d. Kai siunta pasieks LP Express paštomatą, gausite SMS žinutę su atsiėmimo kodu!</span>
       </div>';
     }
 
@@ -946,7 +946,7 @@ function renderVoucherBuyerReceiptHtml($coupon) {
         • Kupono kodas: <strong>' . $code . '</strong><br>
         • Kupono vertė: <strong>' . $amount . ' €</strong><br>
         • Gavėjas: <strong>' . $targetName . '</strong> (' . $targetEmail . ')<br>
-        ' . (!empty($coupon['is_physical']) ? '• Pristatymas: <strong>Fizinis kuponas (+5.00 €) · ' . htmlspecialchars($coupon['delivery_method'] ?? 'LP Express (Unisend) paštomatas') . ' (+3.00 €) į ' . htmlspecialchars($coupon['delivery_address'] ?? '') . '</strong> (siunta bus išsiųsta per 1–2 d.d.)<br>' : '') . '
+        ' . (!empty($coupon['is_physical']) ? '• Pristatymas: <strong>Fizinis kuponas (+5.00 €) · ' . htmlspecialchars($coupon['delivery_method'] ?? 'LP Express paštomatas') . ' (+3.00 €) į ' . htmlspecialchars($coupon['delivery_address'] ?? '') . '</strong> (siunta bus išsiųsta per 1–2 d.d.)<br>' : '') . '
         • Galioja 6 mėn. iki: <strong>' . $expiresAt . '</strong>
       </div>
 
@@ -980,7 +980,7 @@ function renderVoucherAdminHtml($coupon) {
 
     $adminPhysicalAlert = '';
     if (!empty($coupon['is_physical'])) {
-        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'LP Express (Unisend) paštomatas');
+        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'LP Express paštomatas');
         $delAddr = htmlspecialchars($coupon['delivery_address'] ?? '');
         $delName = htmlspecialchars($coupon['delivery_name'] ?? $buyer);
         $delPhone = htmlspecialchars($coupon['delivery_phone'] ?? '');
@@ -1002,7 +1002,7 @@ function renderVoucherAdminHtml($coupon) {
           ' . ($delNotes ? '• <strong>Papildoma pastaba:</strong> <em>' . $delNotes . '</em><br>' : '') . '
           • <strong>Bendra suma (su fiziniu kuponu ir siuntimu):</strong> ' . $paidPrice . ' €<br>
           <div style="margin-top: 10px; padding: 10px 14px; background: #ffedd5; border-radius: 8px; font-weight: bold; font-size: 13px; color: #9a3412;">
-            👉 Veiksmas: Atspausdinkite prisegtą PDF kuponą, įdėkite į vokelį ir išsiųskite į nurodytą LP Express (Unisend) paštomatą!
+            👉 Veiksmas: Atspausdinkite prisegtą PDF kuponą, įdėkite į vokelį ir išsiųskite į nurodytą LP Express paštomatą!
           </div>
         </div>
       </div>';
