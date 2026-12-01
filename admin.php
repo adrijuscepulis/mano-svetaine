@@ -761,12 +761,13 @@ if (!empty($_SESSION['admin_logged'])) {
             return !$isBlock;
         }));
 
+        $adminSettings = loadSettingsData($settingsFile, $settingsDbFile);
+        $wh = getWorkingHoursForDate($targetDate, $adminSettings);
+
         if ($doBlock === 1) {
             // Pridedame blokus visoms dienos darbo valandoms
-            $adminSettings = loadSettingsData($settingsFile, $settingsDbFile);
-            $wh = getWorkingHoursForDate($targetDate, $adminSettings);
-            $startH = intval($wh['start']);
-            $endH = max($startH, intval($wh['end']) - 1);
+            $startH = !empty($wh['enabled']) ? intval($wh['start']) : 0;
+            $endH = !empty($wh['enabled']) ? max($startH, intval($wh['end']) - 1) : 23;
 
             for ($h = $startH; $h <= $endH; $h++) {
                 $hStr = sprintf('%02d:00', $h);
@@ -788,9 +789,24 @@ if (!empty($_SESSION['admin_logged'])) {
                     'note' => 'Visa diena uždaryta administratoriaus'
                 ];
             }
-            $_SESSION['admin_flash'] = "Visa diena ($targetDate) sėkmingai UŽDARYTA (Nedirbame)!";
+            $_SESSION['admin_flash'] = "Visa diena ($targetDate) sėkmingai UŽDARYTA (klientams rodoma kaip užimta)!";
         } else {
-            $_SESSION['admin_flash'] = "Visa diena ($targetDate) sėkmingai ATIDARYTA darbui!";
+            // Jei ši diena pagal grafiką buvo išjungta (pvz., I–IV), automatiškai ją atidarome (00:00–24:00 arba 09:00–24:00)
+            if (empty($wh['enabled']) || intval($wh['end']) <= intval($wh['start'])) {
+                if (!isset($adminSettings['schedule'])) {
+                    $adminSettings['schedule'] = ['days' => [], 'custom_dates' => []];
+                }
+                $adminSettings['schedule']['custom_dates'][$targetDate] = [
+                    'enabled' => true,
+                    'start' => 9,
+                    'end' => 24,
+                    'note' => 'Atidaryta administratoriaus'
+                ];
+                saveSettingsData($settingsFile, $settingsDbFile, $adminSettings);
+                $_SESSION['admin_flash'] = "Visa diena ($targetDate) sėkmingai ATIDARYTA darbui (09:00 – 24:00)! Jei reikia nakties ar kitų valandų, pasirinkite Nuo / Iki viršuje.";
+            } else {
+                $_SESSION['admin_flash'] = "Visa diena ($targetDate) sėkmingai ATIDARYTA darbui!";
+            }
         }
 
         saveReservationsData($resFile, $resDbFile, $reservations);
@@ -1907,7 +1923,7 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
 
               <div style="display: flex; align-items: center; gap: 4px;">
                 <span style="font-size: 0.78rem; color: var(--muted);">Nuo:</span>
-                <select name="h_start" id="selHoursStart" class="form-input" style="width: auto; padding: 0.25rem 0.5rem; font-size: 0.82rem; margin: 0;"></select>
+                <select name="h_start" id="selHoursStart" class="form-input" onchange="syncDayHoursRange()" style="width: auto; padding: 0.25rem 0.5rem; font-size: 0.82rem; margin: 0;"></select>
               </div>
 
               <div style="display: flex; align-items: center; gap: 4px;">
@@ -1916,9 +1932,13 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
               </div>
 
               <select name="h_scope" id="selHoursScope" class="form-input" style="width: auto; padding: 0.25rem 0.5rem; font-size: 0.82rem; margin: 0;">
-                <option value="weekly" selected>Visiems šios savaitės dienoms (visada)</option>
-                <option value="single">Tik šiai konkrečiai dienai</option>
+                <option value="single" selected>Tik šiai konkrečiai dienai</option>
+                <option value="weekly">Visoms šios savaitės dienoms (visada)</option>
               </select>
+
+              <button type="button" class="btn btn-secondary" style="font-size: 0.74rem; padding: 0.3rem 0.65rem;" onclick="setFullDay24Hours()" title="Nustatyti 00:00 – 24:00 (visą parą, įskaitant naktį)">
+                🌙 00–24 val.
+              </button>
 
               <button type="submit" class="btn btn-primary" style="font-size: 0.76rem; padding: 0.32rem 0.8rem; font-weight: 800;">
                 💾 Atnaujinti laiką
@@ -2605,7 +2625,7 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
                       <div style="display: flex; align-items: center; gap: 4px;">
                         <span style="font-size: 0.8rem; color: var(--muted);">Nuo:</span>
                         <select name="sched_start_<?= $dKey ?>" class="form-input" style="width: auto; padding: 0.35rem 0.65rem; margin: 0; font-size: 0.85rem;">
-                          <?php for ($sh = 8; $sh <= 23; $sh++): ?>
+                          <?php for ($sh = 0; $sh <= 23; $sh++): ?>
                             <option value="<?= $sh ?>" <?= $sh === $curStart ? 'selected' : '' ?>><?= sprintf('%02d:00', $sh) ?></option>
                           <?php endfor; ?>
                         </select>
@@ -2614,7 +2634,7 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
                       <div style="display: flex; align-items: center; gap: 4px;">
                         <span style="font-size: 0.8rem; color: var(--muted);">Iki:</span>
                         <select name="sched_end_<?= $dKey ?>" class="form-input" style="width: auto; padding: 0.35rem 0.65rem; margin: 0; font-size: 0.85rem;">
-                          <?php for ($eh = 9; $eh <= 24; $eh++): ?>
+                          <?php for ($eh = 1; $eh <= 24; $eh++): ?>
                             <option value="<?= $eh ?>" <?= $eh === $curEnd ? 'selected' : '' ?>><?= sprintf('%02d:00', $eh) ?></option>
                           <?php endfor; ?>
                         </select>
@@ -3520,7 +3540,7 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
             </div>
             <div>
               <label style="display:block; font-size:0.8rem; color:var(--muted); margin-bottom:0.2rem;">Laikas (valanda):</label>
-              <input type="text" name="e_time" id="e_time" class="form-input" placeholder="pvz. 16:00 arba 16:00 - 18:00" required style="margin-bottom:0;">
+              <select name="e_time" id="e_time" class="form-input" required style="margin-bottom:0;"></select>
             </div>
           </div>
 
@@ -3775,12 +3795,21 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
 
       // Nustatome darbo valandas pagal nustatymus (savaitės diena arba konkrečios datos išimtis):
       const wh = getWorkingHoursForDate(d, ADMIN_SITE_SETTINGS);
-      let startH = wh.start;
-      let endH = Math.max(startH, wh.end - 1);
+      const isDayEnabled = !!wh.enabled && wh.end > wh.start;
+      let startH = isDayEnabled ? wh.start : 0;
+      let endH = isDayEnabled ? Math.max(startH, wh.end - 1) : -1;
 
       // Atnaujiname formos laukelius dienos darbo laikui keisti:
       const badge = document.getElementById('dayHoursBadge');
-      if (badge) badge.textContent = `${String(wh.start).padStart(2, '0')}:00 – ${String(wh.end).padStart(2, '0')}:00 val.`;
+      if (badge) {
+        if (isDayEnabled) {
+          badge.textContent = `${String(wh.start).padStart(2, '0')}:00 – ${String(wh.end).padStart(2, '0')}:00 val.`;
+          badge.style.color = '';
+        } else {
+          badge.textContent = `Nedirbame (pagal grafiką)`;
+          badge.style.color = '#f87171';
+        }
+      }
 
       const customBadge = document.getElementById('dayHoursCustomBadge');
       if (customBadge) customBadge.style.display = wh.is_custom ? 'inline-block' : 'none';
@@ -3799,33 +3828,43 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
 
       const selStart = document.getElementById('selHoursStart');
       const selEnd = document.getElementById('selHoursEnd');
+      const defaultStartVal = isDayEnabled ? wh.start : 9;
+      const defaultEndVal = isDayEnabled ? wh.end : 24;
       if (selStart && selEnd) {
         selStart.innerHTML = '';
         selEnd.innerHTML = '';
-        for (let sh = 8; sh <= 23; sh++) {
+        for (let sh = 0; sh <= 23; sh++) {
           const opt = document.createElement('option');
           opt.value = sh;
           opt.textContent = `${String(sh).padStart(2, '0')}:00`;
-          if (sh === wh.start) opt.selected = true;
+          if (sh === defaultStartVal) opt.selected = true;
           selStart.appendChild(opt);
         }
-        for (let eh = 9; eh <= 24; eh++) {
+        for (let eh = 1; eh <= 24; eh++) {
           const opt = document.createElement('option');
           opt.value = eh;
           opt.textContent = `${String(eh).padStart(2, '0')}:00`;
-          if (eh === wh.end) opt.selected = true;
+          if (eh === defaultEndVal) opt.selected = true;
           selEnd.appendChild(opt);
         }
       }
 
       const selScope = document.getElementById('selHoursScope');
       if (selScope && selScope.options.length >= 2) {
-        selScope.options[0].textContent = `Visiems ${weekday}s (visada)`;
-        selScope.options[1].textContent = `Tik šiai konkrečiai dienai (${iso})`;
+        selScope.options[0].textContent = `Tik šiai konkrečiai dienai (${iso})`;
+        selScope.options[1].textContent = `Visoms ${weekday} dienoms (visada)`;
       }
 
       // Valandų tinklelis su tiesioginiu atidarymo / uždarymo valdymu
       hourlyEl.innerHTML = '';
+      if (!isDayEnabled) {
+        hourlyEl.innerHTML = `
+          <div style="background:rgba(245,158,11,0.1); border:1px dashed rgba(245,158,11,0.45); border-radius:8px; padding:1rem; color:#fcd34d; font-size:0.86rem; line-height:1.5;">
+            <strong>📅 Šią dieną pagal savaitės grafiką nedirbame.</strong><br>
+            Norėdami atidaryti bet kokias valandas (dieną ar naktį, pvz. 00:00–24:00), pasirinkite <strong>Nuo / Iki</strong> viršuje ir paspauskite <strong>„💾 Atnaujinti laiką“</strong> arba spauskite <strong>„🔓 Atidaryti visą dieną“</strong>.
+          </div>
+        `;
+      }
       for (let h = startH; h <= endH; h++) {
         const hourStr = (h < 10 ? '0' : '') + h + ':00';
         
@@ -4144,26 +4183,82 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
       populateManualTimes();
     }
 
+    function syncDayHoursRange() {
+      const selStart = document.getElementById('selHoursStart');
+      const selEnd = document.getElementById('selHoursEnd');
+      if (!selStart || !selEnd) return;
+      const s = parseInt(selStart.value, 10);
+      const e = parseInt(selEnd.value, 10);
+      if (e <= s) {
+        selEnd.value = String(Math.min(24, s + 1));
+      }
+    }
+
+    function setFullDay24Hours() {
+      const selStart = document.getElementById('selHoursStart');
+      const selEnd = document.getElementById('selHoursEnd');
+      if (selStart) selStart.value = '0';
+      if (selEnd) selEnd.value = '24';
+    }
+
     function populateManualTimes() {
       const timeSelect = document.getElementById('m_time');
       if (!timeSelect) return;
       timeSelect.innerHTML = '';
-      const d = new Date(selectedIsoDate + 'T00:00:00');
       const isKombo = (document.getElementById('m_activity')?.value || '').includes('KOMBO');
+      const maxH = isKombo ? 22 : 23;
 
-      const wh = getWorkingHoursForDate(d, ADMIN_SITE_SETTINGS);
-      let startH = wh.start;
-      let closingH = wh.end;
-      let endH = isKombo ? (closingH - 2) : (closingH - 1);
-
-      for (let h = startH; h <= endH; h++) {
-        const hourStr = (h < 10 ? '0' : '') + h + ':00';
+      for (let h = 0; h <= maxH; h++) {
+        const hourStr = String(h).padStart(2, '0') + ':00';
         const hEnd = isKombo ? (h + 2) : (h + 1);
-        const endStr = (hEnd < 10 ? '0' : '') + hEnd + ':00';
+        const endStr = String(hEnd).padStart(2, '0') + ':00';
         const opt = document.createElement('option');
-        opt.value = hourStr;
+        opt.value = `${hourStr} - ${endStr}`;
         opt.textContent = isKombo ? `${hourStr} - ${endStr} val. (2 val.)` : `${hourStr} - ${endStr} val.`;
+        if (h === 18) opt.selected = true;
         timeSelect.appendChild(opt);
+      }
+    }
+
+    function populateEditTimeOptions(currentTimeStr) {
+      const timeSelect = document.getElementById('e_time');
+      if (!timeSelect) return;
+
+      const act = document.getElementById('e_activity')?.value || '';
+      const isKombo = act.includes('KOMBO');
+      const maxH = isKombo ? 22 : 23;
+
+      // Ištraukiame pradžios valandą iš esamo laiko (pvz. "16:00", "16:00 - 17:00", "16:00 - 18:00")
+      let targetStartH = NaN;
+      if (currentTimeStr) {
+        const m = String(currentTimeStr).match(/(\d{1,2})/);
+        if (m) targetStartH = parseInt(m[1], 10);
+      }
+
+      timeSelect.innerHTML = '';
+      let matched = false;
+      for (let h = 0; h <= maxH; h++) {
+        const hourStr = String(h).padStart(2, '0') + ':00';
+        const hEnd = isKombo ? (h + 2) : (h + 1);
+        const endStr = String(hEnd).padStart(2, '0') + ':00';
+        const val = `${hourStr} - ${endStr}`;
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = isKombo ? `${hourStr} - ${endStr} val. (2 val.)` : `${hourStr} - ${endStr} val.`;
+        if (!isNaN(targetStartH) && h === targetStartH) {
+          opt.selected = true;
+          matched = true;
+        }
+        timeSelect.appendChild(opt);
+      }
+
+      // Jei esamas laikas buvo nestandartinis (pvz., 23:00 KOMBO), pridedame jį, kad neprarastų
+      if (!matched && currentTimeStr && String(currentTimeStr).trim() !== '') {
+        const customOpt = document.createElement('option');
+        customOpt.value = String(currentTimeStr).trim();
+        customOpt.textContent = String(currentTimeStr).trim();
+        customOpt.selected = true;
+        timeSelect.prepend(customOpt);
       }
     }
 
@@ -4184,12 +4279,12 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
       document.getElementById('e_lane').value = r.lane || '';
       document.getElementById('e_count').value = r.count || 1;
       document.getElementById('e_date').value = r.iso_date || r.date || selectedIsoDate;
-      document.getElementById('e_time').value = r.time || '';
+      populateEditTimeOptions(r.time || '');
       document.getElementById('e_price').value = r.price || '';
       document.getElementById('e_status').value = r.status || 'Patvirtinta';
       document.getElementById('e_redirect_date').value = selectedIsoDate;
 
-      updateEditLaneVisibility();
+      updateEditLaneVisibility(true);
       document.getElementById('editModal').style.display = 'flex';
     }
 
@@ -4197,11 +4292,15 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
       document.getElementById('editModal').style.display = 'none';
     }
 
-    function updateEditLaneVisibility() {
+    function updateEditLaneVisibility(skipTimeRefresh) {
       const act = document.getElementById('e_activity').value;
       const box = document.getElementById('e_lane_box');
       if (box) {
         box.style.display = (act.includes('Kirvių') || act.includes('KOMBO')) ? 'block' : 'none';
+      }
+      if (!skipTimeRefresh) {
+        const curTime = document.getElementById('e_time')?.value || '';
+        populateEditTimeOptions(curTime);
       }
     }
 

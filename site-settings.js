@@ -16,21 +16,18 @@
     const s = settings || window.SITE_SETTINGS || {};
     const sched = s.schedule || null;
 
-    // Pirmadienis–Ketvirtadienis (I–IV, dienos 1, 2, 3, 4) visada uždaryti (nedirbame)
-    if (dayOfWeek === '1' || dayOfWeek === '2' || dayOfWeek === '3' || dayOfWeek === '4') {
-      return { enabled: false, start: 0, end: 0, is_custom: false };
-    }
-
+    // 1. Konkrečios datos speciali išimtis (turi aukščiausią prioritetą - veikia bet kuriai dienai ir nakčiai)
     if (sched && sched.custom_dates && sched.custom_dates[iso]) {
       const cd = sched.custom_dates[iso];
       return {
         enabled: cd.enabled !== false,
-        start: Number(cd.start ?? 9),
+        start: Number(cd.start ?? 0),
         end: Number(cd.end ?? 24),
         is_custom: true
       };
     }
 
+    // 2. Savaitės dienos grafikas iš nustatymų
     if (sched && sched.days && sched.days[dayOfWeek]) {
       const sd = sched.days[dayOfWeek];
       return {
@@ -41,6 +38,7 @@
       };
     }
 
+    // 3. Numatytieji (jei dar neužkrauti nustatymai)
     if (dayOfWeek === '0') return { enabled: true, start: 9, end: 20, is_custom: false };
     if (dayOfWeek === '5' || dayOfWeek === '6') return { enabled: true, start: 9, end: 24, is_custom: false };
     return { enabled: false, start: 0, end: 0, is_custom: false };
@@ -54,23 +52,6 @@
       }
       if (!res || !res.ok) return;
       const data = await res.json();
-
-      // Užtikriname, kad I–IV visada būtų išjungti ir nedirbame
-      if (data && data.schedule && data.schedule.days) {
-        ['1', '2', '3', '4'].forEach(d => {
-          if (data.schedule.days[d]) {
-            data.schedule.days[d].enabled = false;
-            data.schedule.days[d].start = 0;
-            data.schedule.days[d].end = 0;
-          }
-        });
-      }
-      if (data && data.hours) {
-        data.hours.workdays = 'Nedirbame';
-      }
-      if (data && data.promo) {
-        data.promo.enabled = false;
-      }
 
       window.SITE_SETTINGS = data;
       applySettings(data);

@@ -244,7 +244,7 @@
       }
     };
   </script>
-  <script src="site-settings.js?v=20261104-v5"></script>
+  <script src="site-settings.js?v=20261202"></script>
   <style>
     :root {
       --bg-dark: #0c0a09;
@@ -4058,7 +4058,7 @@
         : (checkDate.getDay() === 0 ? { enabled: true, start: 9, end: 20 } : (checkDate.getDay() >= 5 ? { enabled: true, start: 9, end: 24 } : { enabled: false, start: 0, end: 0 }));
 
       if (!wh.enabled) {
-        return { total: 0, available: 0, closed: 0, booked: 0, past: 0, isFullOrPast: true };
+        return { isAvailable: false, reason: 'schedule_off', total: 0, available: 0, closed: 0, booked: 0, past: 0, isFullOrPast: true };
       }
 
       let startHour = wh.start;
@@ -4124,13 +4124,7 @@
       }
 
       let reason = 'full';
-      if (closedSlots > 0 && (closedSlots + bookedSlots + pastSlots >= totalSlots)) {
-        if (closedSlots >= (totalSlots - pastSlots) || closedSlots >= Math.ceil(totalSlots / 2)) {
-          reason = 'closed';
-        } else {
-          reason = 'full';
-        }
-      } else if (isToday && pastSlots >= totalSlots) {
+      if (isToday && pastSlots >= totalSlots) {
         reason = 'passed';
       }
 
@@ -4200,8 +4194,8 @@
           const avail = getDayAvailability(thisDate);
           if (!avail.isAvailable) {
             dElem.classList.add('unavailable');
-            const reasonTitle = avail.reason === 'closed'
-              ? 'Nedirbame (diena uždaryta)'
+            const reasonTitle = avail.reason === 'schedule_off'
+              ? 'Nedirbame (pagal grafiką)'
               : (avail.reason === 'full' ? 'Visi laikai užimti' : 'Laisvų laikų nebėra');
             dElem.title = `${reasonTitle}`;
             if (thisDate.getTime() === today.getTime()) {
@@ -4209,9 +4203,9 @@
             }
             dElem.addEventListener('click', (e) => {
               e.stopPropagation();
-              const msg = avail.reason === 'closed'
+              const msg = avail.reason === 'schedule_off'
                 ? 'Atsiprašome, šią dieną nedirbame. Prašome pasirinkti kitą datą!'
-                : 'Atsiprašome, visi šios dienos laikai jau rezervuoti. Prašome pasirinkti kitą datą!';
+                : 'Atsiprašome, visi šios dienos laikai jau užimti. Prašome pasirinkti kitą datą!';
               alert(msg);
             });
           } else {
@@ -4368,12 +4362,7 @@
           opt.textContent = `${hourStr} - ${endHourStr} val. (Laikas praėjo)`;
           opt.style.color = '#71717a';
           opt.style.background = '#18181b';
-        } else if (isClosed) {
-          opt.disabled = true;
-          opt.textContent = `${hourStr} - ${endHourStr} val. (NEDIRBAME)`;
-          opt.style.color = '#ef4444';
-          opt.style.background = '#18181b';
-        } else if (isBooked) {
+        } else if (isClosed || isBooked) {
           opt.disabled = true;
           opt.textContent = isKombo
             ? `${hourStr} - ${endHourStr} val. (2 val. UŽIMTA)`

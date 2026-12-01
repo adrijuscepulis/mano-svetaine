@@ -331,7 +331,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
             if (!isset($bookedMap[$iso])) {
                 $bookedMap[$iso] = [];
             }
-            for ($bh = 9; $bh <= 23; $bh++) {
+            for ($bh = 0; $bh <= 23; $bh++) {
                 $bT = sprintf('%02d:00', $bh);
                 $bookedMap[$iso][$bT] = [
                     'rage' => 1,
@@ -731,14 +731,7 @@ $lanes1 = $slotsOccupied[$t1]['lanes'] ?? [];
 $rage2 = $slotsOccupied[$t2]['rage'] ?? 0;
 
 if (stripos($activity, 'Pykčio') !== false) {
-    if (!empty($slotsOccupied[$t1]['is_rage_closed']) || !empty($slotsOccupied[$t1]['is_closed'])) {
-        echo json_encode([
-            'success' => false,
-            'message' => "Atsiprašome, pasirinktu laiku ($t1 val.) nedirbame! Prašome pasirinkti kitą laiką."
-        ]);
-        exit;
-    }
-    if ($rage1 >= 1) {
+    if (!empty($slotsOccupied[$t1]['is_rage_closed']) || !empty($slotsOccupied[$t1]['is_closed']) || $rage1 >= 1) {
         echo json_encode([
             'success' => false,
             'message' => "Atsiprašome, pasirinktu laiku ($t1 val.) pykčio kambarys jau yra užimtas! Prašome pasirinkti kitą laisvą laiką."
@@ -747,14 +740,7 @@ if (stripos($activity, 'Pykčio') !== false) {
     }
     $time = "$t1 - $t2";
 } elseif (stripos($activity, 'Kirvių') !== false) {
-    if (!empty($slotsOccupied[$t1]['is_axe_closed']) || !empty($slotsOccupied[$t1]['is_closed'])) {
-        echo json_encode([
-            'success' => false,
-            'message' => "Atsiprašome, pasirinktu laiku ($t1 val.) nedirbame! Prašome pasirinkti kitą laiką."
-        ]);
-        exit;
-    }
-    if ($axe1 >= 2) {
+    if (!empty($slotsOccupied[$t1]['is_axe_closed']) || !empty($slotsOccupied[$t1]['is_closed']) || $axe1 >= 2) {
         echo json_encode([
             'success' => false,
             'message' => "Atsiprašome, pasirinktu laiku ($t1 val.) visi kirvių takeliai jau yra užimti! Prašome pasirinkti kitą laisvą laiką."
@@ -772,7 +758,7 @@ if (stripos($activity, 'Pykčio') !== false) {
     if (!empty($slotsOccupied[$t1]['is_axe_closed']) || !empty($slotsOccupied[$t1]['is_closed']) || !empty($slotsOccupied[$t2]['is_rage_closed']) || !empty($slotsOccupied[$t2]['is_closed'])) {
         echo json_encode([
             'success' => false,
-            'message' => "Atsiprašome, pasirinktu laiku ($t1 - $tEnd val.) nedirbame! Prašome pasirinkti kitą laiką."
+            'message' => "Atsiprašome, pasirinktu laiku ($t1 - $tEnd val.) laikas jau yra užimtas! Prašome pasirinkti kitą laisvą laiką."
         ]);
         exit;
     }
