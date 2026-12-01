@@ -2785,67 +2785,54 @@
             </div>
           </div>
 
-          <!-- 4. FIZINIS DOVANŲ KUPONAS SU SIUNTIMU (+3.00 €) -->
+          <!-- 4. FIZINIS DOVANŲ KUPONAS (+5.00 €) IR SIUNTIMAS Į LP EXPRESS PAŠTOMATĄ (+3.00 €) -->
           <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 1.15rem; margin-bottom: 1.25rem;">
             <label style="display: flex; align-items: flex-start; gap: 0.75rem; font-size: 0.95rem; color: #ffffff; cursor: pointer; user-select: none;">
               <input type="checkbox" id="giftIsPhysical" onchange="toggleGiftPhysical()" style="accent-color: var(--accent); width: 20px; height: 20px; margin-top: 2px; flex-shrink: 0; cursor: pointer;">
               <div>
-                <span style="font-weight: 800; font-size: 1rem; color: #ffffff; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                  📦 Noriu gauti fizinį dovanų kuponą <span style="background: rgba(184, 20, 27, 0.2); color: var(--accent); border: 1px solid var(--accent); padding: 2px 8px; border-radius: 12px; font-size: 0.8rem; font-weight: 800;">+3.00 €</span>
+                <span style="font-weight: 800; font-size: 1rem; color: #ffffff; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;">
+                  📦 Noriu gauti fizinį dovanų kuponą
+                  <span style="background: rgba(184, 20, 27, 0.2); color: var(--accent); border: 1px solid var(--accent); padding: 2px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: 800;">+5.00 € kuponas</span>
+                  <span style="background: rgba(255, 255, 255, 0.07); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2); padding: 2px 8px; border-radius: 12px; font-size: 0.78rem; font-weight: 700;">+3.00 € siuntimas</span>
                 </span>
                 <span style="font-size: 0.82rem; color: var(--text-gray); display: block; margin-top: 4px; line-height: 1.45;">
-                  Aukštos kokybės spausdintas dovanų kuponas su prabangiu dovanų vokeliu. Siunčiame į Jūsų pasirinktą paštomatą arba nurodytu adresu visoje Lietuvoje (el. PDF versiją taip pat iškart gausite į el. paštą).
+                  Aukštos kokybės spausdintas dovanų kuponas su firminiu dovanų vokeliu (+5.00 €) ir pristatymu į pasirinktą LP Express (Unisend) paštomatą visoje Lietuvoje (+3.00 €). El. PDF versiją taip pat iškart gausite į el. paštą.
                 </span>
               </div>
             </label>
 
             <div id="giftPhysicalDetails" style="display: none; margin-top: 1.15rem; padding-top: 1rem; border-top: 1px dashed rgba(255,255,255,0.12);">
               <div style="font-size: 0.85rem; font-weight: 700; color: var(--accent); margin-bottom: 0.85rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                Siuntos pristatymo informacija
+                📦 Siuntimas į LP Express (Unisend) paštomatą (+3.00 €)
               </div>
 
-              <!-- Pristatymo būdas -->
-              <div class="f-group" style="margin-bottom: 0.85rem;">
-                <label class="f-label" for="giftDeliveryMethod">Pasirinkite pristatymo būdą *</label>
-                <select id="giftDeliveryMethod" class="f-input" onchange="onDeliveryMethodChange(this.value)" style="cursor: pointer; background: #13171f; color: #fff;">
-                  <option value="Omniva paštomatas" selected>📦 Omniva paštomatas (Rekomenduojama - integruotas sąrašas)</option>
-                  <option value="DPD paštomatas">📦 DPD paštomatas</option>
-                  <option value="LP Express paštomatas">📦 LP Express (Smartpost) paštomatas</option>
-                  <option value="Pristatymas adresu">🏠 Pristatymas nurodytu adresu (į namus / biurą)</option>
-                </select>
-              </div>
+              <input type="hidden" id="giftDeliveryMethod" value="LP Express (Unisend) paštomatas">
 
-              <!-- OMNIVA INTEGRUOTAS PAŠTOMATŲ PARINKIKLIS -->
-              <div id="giftOmnivaBox" style="margin-bottom: 0.85rem;">
-                <label class="f-label" for="giftOmnivaSelect">Pasirinkite Omniva paštomatą *</label>
-                
-                <div class="form-row" style="margin-bottom: 0.5rem; gap: 0.5rem;">
-                  <div class="form-col" style="flex: 1;">
-                    <select id="giftOmnivaCity" class="f-input" onchange="filterOmnivaLockers()" style="background: #181d27; color: #fff; cursor: pointer; padding: 0.55rem 0.65rem; font-size: 0.84rem;">
-                      <option value="">Visi miestai</option>
-                    </select>
-                  </div>
-                  <div class="form-col" style="flex: 1.4;">
-                    <input type="text" id="giftOmnivaSearch" class="f-input" placeholder="🔍 Ieškoti (Akropolis, gatvė...)" oninput="filterOmnivaLockers()" style="background: #181d27; color: #fff; padding: 0.55rem 0.75rem; font-size: 0.84rem;">
-                  </div>
+              <!-- LP EXPRESS (UNISEND) MIESTAS IR PAŠTOMATŲ SĄRAŠAS -->
+              <div id="giftLpBox" style="margin-bottom: 0.85rem;">
+                <div class="f-group" style="margin-bottom: 0.75rem;">
+                  <label class="f-label" for="giftLpCity">1. Pasirinkite miestą *</label>
+                  <select id="giftLpCity" class="f-input" onchange="onLpCityChange()" style="background: #13171f; color: #fff; cursor: pointer; font-size: 0.92rem;">
+                    <option value="">Kraunamas miestų sąrašas...</option>
+                  </select>
                 </div>
 
-                <select id="giftOmnivaSelect" class="f-input" onchange="onOmnivaSelect(this.value)" style="cursor: pointer; background: #13171f; color: #fff; font-size: 0.88rem; line-height: 1.4;">
-                  <option value="">Kraunamas paštomatų sąrašas...</option>
-                </select>
+                <div class="f-group" style="margin-bottom: 0;">
+                  <label class="f-label" for="giftLpSelect">2. Pasirinkite LP Express (Unisend) paštomatą *</label>
+                  <select id="giftLpSelect" class="f-input" onchange="onLpLockerSelect(this.value)" style="cursor: pointer; background: #13171f; color: #fff; font-size: 0.9rem; line-height: 1.4;">
+                    <option value="">Pirmiausia pasirinkite miestą...</option>
+                  </select>
+                </div>
 
-                <div id="giftOmnivaSelectedNotice" style="display: none; margin-top: 0.45rem; padding: 0.5rem 0.75rem; border-radius: 6px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35); font-size: 0.82rem; color: #4ade80; line-height: 1.4;">
-                  ✓ Pasirinktas paštomatas: <strong id="giftOmnivaSelectedName"></strong>
+                <div id="giftLpSelectedNotice" style="display: none; margin-top: 0.5rem; padding: 0.55rem 0.75rem; border-radius: 6px; background: rgba(34, 197, 94, 0.1); border: 1px solid rgba(34, 197, 94, 0.35); font-size: 0.82rem; color: #4ade80; line-height: 1.4;">
+                  ✓ Pasirinktas paštomatas: <strong id="giftLpSelectedName"></strong>
                 </div>
               </div>
 
-              <!-- RANKINIS / KITO VEŽĖJO ADRESAS (RODOMA DPD, LP EXPRESS ARBA PRISTATYMUI ADRESU) -->
+              <!-- ATSARGINIS RANKINIS LAUKAS (RODOMAS TIK JEI NEPAVYKTŲ UŽKRAUTI SĄRAŠO) -->
               <div id="giftManualAddressBox" class="f-group" style="display: none; margin-bottom: 0.85rem;">
-                <label class="f-label" id="giftDeliveryAddressLabel" for="giftDeliveryAddress">Konkretus paštomatas arba adresas *</label>
-                <input type="text" id="giftDeliveryAddress" class="f-input" placeholder="Pvz.: Šiaulių Akropolio Omniva paštomatas (Aido g. 8, Šiauliai)">
-                <span style="font-size: 0.78rem; color: #94a3b8; display: block; margin-top: 4px;" id="giftDeliveryAddressHint">
-                  Nurodykite pageidaujamą paštomatą (pvz., miesto pavadinimą, prekybos centrą ar gatvę).
-                </span>
+                <label class="f-label" id="giftDeliveryAddressLabel" for="giftDeliveryAddress">Konkretus LP Express (Unisend) paštomatas *</label>
+                <input type="text" id="giftDeliveryAddress" class="f-input" placeholder="Pvz.: Šiauliai, Akropolis – Aido g. 8">
               </div>
 
               <!-- Gavėjo duomenys siuntai -->
@@ -2863,7 +2850,7 @@
               <!-- Papildoma pastaba -->
               <div class="f-group" style="margin-bottom: 0;">
                 <label class="f-label" for="giftDeliveryNotes">Papildoma pastaba siuntimui (neprivaloma):</label>
-                <input type="text" id="giftDeliveryNotes" class="f-input" placeholder="Pvz.: laiptinės kodas, jei pristatoma į namus">
+                <input type="text" id="giftDeliveryNotes" class="f-input" placeholder="Pvz.: papildoma informacija dėl siuntos">
               </div>
             </div>
           </div>
@@ -2990,18 +2977,18 @@
         <div style="font-size: 2rem; margin-bottom: 0.4rem;">📦 🎁</div>
         <h3 style="font-family: var(--font-head); font-size: 1.35rem; margin-bottom: 0.5rem; color: #ffffff;">Fizinis kuponas su siuntimu arba sąskaita įmonei</h3>
         <p style="color: #cbd5e1; font-size: 0.92rem; line-height: 1.6; margin-bottom: 1.25rem;">
-          Fizinį aukštos kokybės spausdintą dovanų kuponą su prabangiu vokeliu saugiai siunčiame paštomatais (Omniva, DPD, LP Express) arba nurodytu adresu visoje Lietuvoje (+3 € siuntimo mokestis). Užsakyti galite tiesiogiai formoje viršuje, o įmonėms išrašome sąskaitas faktūras:
+          Fizinį aukštos kokybės spausdintą dovanų kuponą su prabangiu vokeliu (+5 €) saugiai siunčiame į pasirinktą LP Express (Unisend) paštomatą visoje Lietuvoje (+3 € siuntimas). Užsakyti galite tiesiogiai formoje viršuje, o įmonėms išrašome sąskaitas faktūras:
         </p>
         <div style="display: flex; gap: 0.75rem; justify-content: center; flex-wrap: wrap;">
           <button type="button" onclick="openGiftModal(50, true)" class="btn btn-primary" style="padding: 0.75rem 1.5rem; font-weight: 800; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; cursor: pointer;">
-            📦 Užsakyti fizinį kuponą (+3 €) ➔
+            📦 Užsakyti fizinį kuponą (+5 € ir +3 € siuntimas) ➔
           </button>
           <a href="kontaktai.html?tema=kuponas#contactForm" class="btn btn-secondary" style="padding: 0.75rem 1.5rem; font-weight: 700; font-size: 0.95rem; display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
             ✉️ Sąskaita įmonei / Klausimai
           </a>
         </div>
         <div style="margin-top: 1.15rem; font-size: 0.82rem; color: #94a3b8; border-top: 1px solid rgba(255,255,255,0.08); padding-top: 0.75rem;">
-          🚚 Siuntimas per 1–3 d.d. į visus Lietuvos paštomatus arba adresu
+          🚚 Siuntimas per 1–3 d.d. į visus Lietuvos LP Express (Unisend) paštomatus
         </div>
       </div>
     </div>
@@ -3592,130 +3579,103 @@
       if (rEmail) rEmail.required = !!isDirect;
     }
 
-    /* OMNIVA PAŠTOMATŲ INTEGRACIJA */
-    let omnivaTerminalsData = null;
-    let omnivaTerminalsLoading = false;
+    /* LP EXPRESS (UNISEND) PAŠTOMATŲ INTEGRACIJA PAGAL MIESTUS */
+    let lpTerminalsData = null;
+    let lpTerminalsLoading = false;
 
-    async function loadOmnivaTerminals() {
-      if (omnivaTerminalsData && omnivaTerminalsData.length > 0) return;
-      if (omnivaTerminalsLoading) return;
-      omnivaTerminalsLoading = true;
+    async function loadLpTerminals() {
+      if (lpTerminalsData && lpTerminalsData.length > 0) return;
+      if (lpTerminalsLoading) return;
+      lpTerminalsLoading = true;
 
-      const sel = document.getElementById('giftOmnivaSelect');
+      const citySel = document.getElementById('giftLpCity');
+      const sel = document.getElementById('giftLpSelect');
+      if (citySel) citySel.innerHTML = '<option value="">Kraunamas miestų sąrašas...</option>';
       if (sel) sel.innerHTML = '<option value="">Kraunamas paštomatų sąrašas...</option>';
 
       try {
-        let list = null;
-        try {
-          const res = await fetch('omniva_terminals.json?v=20261201');
-          if (res.ok) {
-            list = await res.json();
-          }
-        } catch (localErr) {
-          console.warn('Vietinis paštomatų failas nepasiekiamas, bandoma tiesiogiai iš Omniva:', localErr);
-        }
-
-        if (!list || !Array.isArray(list) || list.length === 0) {
-          const resDirect = await fetch('https://www.omniva.lt/locations.json');
-          if (resDirect.ok) {
-            const raw = await resDirect.json();
-            list = raw
-              .filter(x => x.A0_NAME === 'LT' && String(x.TYPE) === '0')
-              .map(x => {
-                const city = (x.A3_NAME || x.A2_NAME || x.A1_NAME || '').replace(/\s+m\.$/, '').replace(/\s+r\.\s+sav\.$/, ' r.').trim();
-                const street = (x.A5_NAME || '').trim();
-                const nr = (x.A7_NAME || '').trim();
-                const addr = [street ? (street + ' ' + nr).trim() : '', city].filter(Boolean).join(', ');
-                return {
-                  id: x.ZIP,
-                  name: x.NAME,
-                  city: city,
-                  address: addr,
-                  zip: x.ZIP
-                };
-              });
-          }
-        }
+        const res = await fetch('lpexpress_terminals.json?v=20261201');
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const list = await res.json();
 
         if (list && Array.isArray(list) && list.length > 0) {
-          omnivaTerminalsData = list;
-          initOmnivaCityDropdown();
-          filterOmnivaLockers();
+          lpTerminalsData = list;
+          initLpCityDropdown();
+          onLpCityChange();
         } else {
-          throw new Error('Nepavyko gauti paštomatų');
+          throw new Error('Tuščias paštomatų sąrašas');
         }
       } catch (err) {
-        console.error('Klaida kraunant paštomatus:', err);
-        if (sel) sel.innerHTML = '<option value="">Nepavyko automatiškai užkrauti paštomatų sąrašo.</option>';
+        console.error('Klaida kraunant LP Express paštomatus:', err);
+        if (sel) sel.innerHTML = '<option value="">Nepavyko užkrauti sąrašo – įrašykite paštomatą žemiau.</option>';
         const manualBox = document.getElementById('giftManualAddressBox');
         if (manualBox) manualBox.style.display = 'block';
       } finally {
-        omnivaTerminalsLoading = false;
+        lpTerminalsLoading = false;
       }
     }
 
-    function initOmnivaCityDropdown() {
-      const citySelect = document.getElementById('giftOmnivaCity');
-      if (!citySelect || !omnivaTerminalsData) return;
+    function initLpCityDropdown() {
+      const citySelect = document.getElementById('giftLpCity');
+      if (!citySelect || !lpTerminalsData) return;
 
-      const citySet = new Set();
-      omnivaTerminalsData.forEach(l => {
-        if (l.city) citySet.add(l.city);
+      const cityCounts = {};
+      lpTerminalsData.forEach(l => {
+        if (l.city) cityCounts[l.city] = (cityCounts[l.city] || 0) + 1;
       });
-      const allCities = Array.from(citySet).sort((a, b) => a.localeCompare(b, 'lt'));
 
-      let html = '<option value="">-- Visi Lietuvos miestai --</option>';
-      if (allCities.some(c => c.toLowerCase().includes('šiaul'))) {
-        html += '<option value="Šiauliai" selected>⭐ Šiauliai</option>';
-      }
-      allCities.forEach(c => {
-        if (c !== 'Šiauliai') {
-          html += `<option value="${c}">${c}</option>`;
+      const allCities = Object.keys(cityCounts).sort((a, b) => a.localeCompare(b, 'lt'));
+      const priorityCities = ['Šiauliai', 'Vilnius', 'Kaunas', 'Klaipėda', 'Panevėžys'];
+
+      let html = '';
+      priorityCities.forEach(pc => {
+        if (cityCounts[pc]) {
+          const isSiauliai = pc === 'Šiauliai';
+          html += `<option value="${pc}"${isSiauliai ? ' selected' : ''}>${isSiauliai ? '⭐ ' : ''}${pc} (${cityCounts[pc]} paštom.)</option>`;
         }
       });
+
+      html += '<option value="" disabled>──────────────</option>';
+
+      allCities.forEach(c => {
+        if (!priorityCities.includes(c)) {
+          html += `<option value="${c}">${c} (${cityCounts[c]})</option>`;
+        }
+      });
+
       citySelect.innerHTML = html;
     }
 
-    function filterOmnivaLockers() {
-      const citySelect = document.getElementById('giftOmnivaCity');
-      const searchInput = document.getElementById('giftOmnivaSearch');
-      const lockerSelect = document.getElementById('giftOmnivaSelect');
-      if (!lockerSelect || !omnivaTerminalsData) return;
+    function onLpCityChange() {
+      const citySelect = document.getElementById('giftLpCity');
+      const lockerSelect = document.getElementById('giftLpSelect');
+      if (!lockerSelect || !lpTerminalsData) return;
 
-      const selectedCity = (citySelect?.value || '').toLowerCase().trim();
-      const query = (searchInput?.value || '').toLowerCase().trim();
-
-      const filtered = omnivaTerminalsData.filter(l => {
-        const matchesCity = !selectedCity || (l.city && l.city.toLowerCase().includes(selectedCity));
-        const matchesQuery = !query || 
-          (l.name && l.name.toLowerCase().includes(query)) || 
-          (l.address && l.address.toLowerCase().includes(query)) ||
-          (l.zip && l.zip.includes(query));
-        return matchesCity && matchesQuery;
-      });
+      const selectedCity = (citySelect?.value || '').trim();
+      const filtered = lpTerminalsData.filter(l => l.city === selectedCity);
 
       if (filtered.length === 0) {
-        lockerSelect.innerHTML = '<option value="">Pagal paiešką paštomatų nerasta</option>';
+        lockerSelect.innerHTML = '<option value="">Šiame mieste paštomatų nerasta</option>';
+        onLpLockerSelect('');
         return;
       }
 
-      let html = '<option value="">-- Pasirinkite Omniva paštomatą (' + filtered.length + ') --</option>';
+      let html = `<option value="">-- Pasirinkite LP Express paštomatą mieste ${selectedCity} (${filtered.length}) --</option>`;
       filtered.forEach(l => {
-        const fullVal = `${l.name} (${l.address})`;
-        html += `<option value="${fullVal}">${l.name} · ${l.address}</option>`;
+        const label = l.name ? `${l.name} · ${l.address}` : l.address;
+        const fullVal = `${l.city}, ${l.name ? l.name + ' (' + l.address + ')' : l.address}`;
+        html += `<option value="${fullVal.replace(/"/g, '&quot;')}">${label}</option>`;
       });
       lockerSelect.innerHTML = html;
 
-      const currentAddr = document.getElementById('giftDeliveryAddress')?.value;
-      if (currentAddr && filtered.some(l => `${l.name} (${l.address})` === currentAddr)) {
-        lockerSelect.value = currentAddr;
-      }
+      // Išvalome ankstesnį pasirinkimą pakeitus miestą
+      onLpLockerSelect('');
     }
 
-    function onOmnivaSelect(val) {
+    function onLpLockerSelect(val) {
       const addrInput = document.getElementById('giftDeliveryAddress');
-      const noticeBox = document.getElementById('giftOmnivaSelectedNotice');
-      const noticeName = document.getElementById('giftOmnivaSelectedName');
+      const noticeBox = document.getElementById('giftLpSelectedNotice');
+      const noticeName = document.getElementById('giftLpSelectedName');
 
       if (addrInput) addrInput.value = val || '';
       if (noticeBox && noticeName) {
@@ -3748,45 +3708,10 @@
         if (phoneInput && !phoneInput.value.trim() && buyerPhone) {
           phoneInput.value = buyerPhone;
         }
-
-        const method = document.getElementById('giftDeliveryMethod')?.value || 'Omniva paštomatas';
-        onDeliveryMethodChange(method);
+        loadLpTerminals();
       }
 
       updateGiftPriceDisplay();
-    }
-
-    function onDeliveryMethodChange(method) {
-      const omnivaBox = document.getElementById('giftOmnivaBox');
-      const manualBox = document.getElementById('giftManualAddressBox');
-      const label = document.getElementById('giftDeliveryAddressLabel');
-      const input = document.getElementById('giftDeliveryAddress');
-      const hint = document.getElementById('giftDeliveryAddressHint');
-
-      if (method === 'Omniva paštomatas') {
-        if (omnivaBox) omnivaBox.style.display = 'block';
-        if (manualBox) manualBox.style.display = 'none';
-        loadOmnivaTerminals();
-        const selVal = document.getElementById('giftOmnivaSelect')?.value;
-        if (input && selVal) input.value = selVal;
-      } else {
-        if (omnivaBox) omnivaBox.style.display = 'none';
-        if (manualBox) manualBox.style.display = 'block';
-
-        if (method === 'Pristatymas adresu') {
-          if (label) label.textContent = 'Pristatymo adresas (į namus / biurą) *';
-          if (input) input.placeholder = 'Gatvė, namo/buto nr., Miestas, Pašto kodas';
-          if (hint) hint.textContent = 'Nurodykite tikslų adresą, kur kurjeris turėtų pristatyti dovanų kuponą.';
-        } else if (method === 'DPD paštomatas') {
-          if (label) label.textContent = 'Konkretus DPD paštomatas *';
-          if (input) input.placeholder = 'Pvz.: DPD paštomatas IKI Tilžė (Tilžės g. 225, Šiauliai)';
-          if (hint) hint.textContent = 'Nurodykite pageidaujamą DPD paštomatą ar Pickup tašką.';
-        } else if (method === 'LP Express paštomatas') {
-          if (label) label.textContent = 'Konkretus LP Express paštomatas *';
-          if (input) input.placeholder = 'Pvz.: LP EXPRESS paštomatas Maxima (Architektų g. 18, Šiauliai)';
-          if (hint) hint.textContent = 'Nurodykite pageidaujamą LP Express (Smartpost) paštomatą.';
-        }
-      }
     }
 
     function updateGiftPriceDisplay() {
@@ -3800,6 +3725,7 @@
       if (hiddenTitle) hiddenTitle.value = 'Dovanų Kuponas (' + amount + ' €)';
 
       const isPhysical = !!document.getElementById('giftIsPhysical')?.checked;
+      const physicalFee = isPhysical ? 5 : 0;
       const shippingFee = isPhysical ? 3 : 0;
 
       // Akcija (jei aktyvi)
@@ -3808,7 +3734,7 @@
       const discount = isPromoActive ? (Number(promo.discount) || 5) : 0;
 
       const basePriceAfterDiscount = Math.max(0, amount - discount);
-      const totalToPay = basePriceAfterDiscount + shippingFee;
+      const totalToPay = basePriceAfterDiscount + physicalFee + shippingFee;
 
       const priceDisp = document.getElementById('giftPriceDisplay');
       if (priceDisp) {
@@ -3826,7 +3752,8 @@
             parts.push(`Kupono vertė: ${amount} €`);
           }
           if (isPhysical) {
-            parts.push(`Fizinis kuponas su siuntimu: +3.00 €`);
+            parts.push(`Fizinis kuponas: +5.00 €`);
+            parts.push(`Siuntimas (LP Express): +3.00 €`);
           }
           breakdown.innerHTML = parts.join(' + ') + ` = <strong>${totalToPay.toFixed(2).replace('.00', '')} €</strong>`;
         } else {
@@ -3869,7 +3796,7 @@
       }
       toggleGiftPhysical();
       if (makePhysical) {
-        loadOmnivaTerminals();
+        loadLpTerminals();
       }
       initGiftBankSelection();
 
@@ -3925,19 +3852,16 @@
       }
 
       const isPhysical = !!document.getElementById('giftIsPhysical')?.checked;
-      let deliveryMethod = 'Omniva paštomatas';
+      let deliveryMethod = 'LP Express (Unisend) paštomatas';
       let deliveryAddress = '';
       let deliveryName = '';
       let deliveryPhone = '';
       let deliveryNotes = '';
 
       if (isPhysical) {
-        deliveryMethod = document.getElementById('giftDeliveryMethod')?.value || 'Omniva paštomatas';
-        if (deliveryMethod === 'Omniva paštomatas') {
-          const selVal = document.getElementById('giftOmnivaSelect')?.value;
-          if (selVal) {
-            document.getElementById('giftDeliveryAddress').value = selVal;
-          }
+        const selVal = document.getElementById('giftLpSelect')?.value;
+        if (selVal) {
+          document.getElementById('giftDeliveryAddress').value = selVal;
         }
         deliveryAddress = document.getElementById('giftDeliveryAddress')?.value.trim() || '';
         deliveryName = document.getElementById('giftDeliveryName')?.value.trim() || '';
@@ -3945,13 +3869,8 @@
         deliveryNotes = document.getElementById('giftDeliveryNotes')?.value.trim() || '';
 
         if (!deliveryAddress) {
-          if (deliveryMethod === 'Omniva paštomatas') {
-            alert('Prašome pasirinkti norimą Omniva paštomatą iš sąrašo.');
-            document.getElementById('giftOmnivaSelect')?.focus();
-          } else {
-            alert('Prašome nurodyti paštomato pavadinimą arba pristatymo adresą fiziniam kuponui gauti.');
-            document.getElementById('giftDeliveryAddress')?.focus();
-          }
+          alert('Prašome pasirinkti norimą LP Express (Unisend) paštomatą iš sąrašo.');
+          document.getElementById('giftLpSelect')?.focus();
           return;
         }
         if (!deliveryPhone) {

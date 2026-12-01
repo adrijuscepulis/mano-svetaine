@@ -30,7 +30,7 @@ $recipientEmail = filter_var(trim($input['recipientEmail'] ?? ''), FILTER_VALIDA
 $greeting = htmlspecialchars(trim($input['greeting'] ?? ''));
 
 $isPhysical = !empty($input['isPhysical']);
-$deliveryMethod = htmlspecialchars(trim($input['deliveryMethod'] ?? 'Omniva paštomatas'));
+$deliveryMethod = 'LP Express (Unisend) paštomatas';
 $deliveryAddress = htmlspecialchars(trim($input['deliveryAddress'] ?? ''));
 $deliveryName = htmlspecialchars(trim($input['deliveryName'] ?? ''));
 $deliveryPhone = htmlspecialchars(trim($input['deliveryPhone'] ?? ''));
@@ -51,7 +51,7 @@ if ($isDirectGift && (!$recipientName || !$recipientEmail)) {
 
 if ($isPhysical) {
     if (!$deliveryAddress) {
-        echo json_encode(['success' => false, 'message' => 'Prašome nurodyti paštomato pavadinimą arba pristatymo adresą fiziniam kuponui gauti.']);
+        echo json_encode(['success' => false, 'message' => 'Prašome pasirinkti LP Express (Unisend) paštomatą fiziniam kuponui gauti.']);
         exit;
     }
     if (!$deliveryPhone) {
@@ -77,8 +77,9 @@ if (file_exists(__DIR__ . '/nustatymai_db.json')) {
 $promo = $settings['promo'] ?? null;
 $isPromoActive = !empty($promo['enabled']) && !empty($promo['end_time']) && ($promo['apply_to_coupons'] !== false) && (strtotime($promo['end_time']) > time());
 $promoDiscount = $isPromoActive ? floatval($promo['discount'] ?? 5) : 0;
+$physicalFee = $isPhysical ? 5.00 : 0.00;
 $shippingFee = $isPhysical ? 3.00 : 0.00;
-$paidPrice = max(0, $amount - $promoDiscount) + $shippingFee;
+$paidPrice = max(0, $amount - $promoDiscount) + $physicalFee + $shippingFee;
 
 $dataFile = __DIR__ . '/kuponai.json';
 $dataDbFile = __DIR__ . '/kuponai_db.json';
@@ -120,6 +121,7 @@ $coupon = [
     'paid_price' => $paidPrice,
     'promo_discount' => $promoDiscount,
     'is_physical' => $isPhysical,
+    'physical_fee' => $physicalFee,
     'shipping_fee' => $shippingFee,
     'delivery_method' => $isPhysical ? $deliveryMethod : null,
     'delivery_address' => $isPhysical ? $deliveryAddress : null,
@@ -151,7 +153,7 @@ $jsonStr = json_encode(array_values($all), JSON_PRETTY_PRINT | JSON_UNESCAPED_UN
 if ($isOpayActive) {
     $amountCents = (int)round($paidPrice * 100);
     if ($amountCents <= 0) {
-        $amountCents = (int)round($amount * 100);
+        $amountCents = (int)round(($amount + $physicalFee + $shippingFee) * 100);
     }
 
     $baseUrl = getThrowHouseBaseUrl();

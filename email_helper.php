@@ -818,7 +818,7 @@ function renderVoucherHtml($coupon) {
 
     $physicalHtml = '';
     if (!empty($coupon['is_physical'])) {
-        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'Omniva paštomatas');
+        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'LP Express (Unisend) paštomatas');
         $delAddr = htmlspecialchars($coupon['delivery_address'] ?? '');
         $delName = htmlspecialchars($coupon['delivery_name'] ?? '');
         $delPhone = htmlspecialchars($coupon['delivery_phone'] ?? '');
@@ -828,9 +828,9 @@ function renderVoucherHtml($coupon) {
         <span style="font-weight: 800; color: #065f46; font-size: 15px; display: block; margin-bottom: 6px;">📦 PASIRINKTAS FIZINIS DOVANŲ KUPONAS SU SIUNTIMU</span>
         Aukštos kokybės spausdintas dovanų kuponas su firminiu dovanų vokeliu jau ruošiamas išsiuntimui:<br>
         • <strong>Pristatymo būdas:</strong> ' . $delMethod . '<br>
-        • <strong>Pristatymo vieta / adresas:</strong> ' . $delAddr . '<br>
+        • <strong>Paštomatas:</strong> ' . $delAddr . '<br>
         • <strong>Gavėjas:</strong> ' . ($delName ?: 'Pirkėjas') . ' (tel. ' . $delPhone . ')<br>
-        <span style="color: #059669; font-weight: 700; display: inline-block; margin-top: 6px;">🚚 Siunta bus išsiųsta per 1–2 d.d. Kai siunta pasieks paštomatą ar kurjeris artės, gausite SMS žinutę!</span>
+        <span style="color: #059669; font-weight: 700; display: inline-block; margin-top: 6px;">🚚 Siunta bus išsiųsta per 1–2 d.d. Kai siunta pasieks LP Express (Unisend) paštomatą, gausite SMS žinutę su atsiėmimo kodu!</span>
       </div>';
     }
 
@@ -946,7 +946,7 @@ function renderVoucherBuyerReceiptHtml($coupon) {
         • Kupono kodas: <strong>' . $code . '</strong><br>
         • Kupono vertė: <strong>' . $amount . ' €</strong><br>
         • Gavėjas: <strong>' . $targetName . '</strong> (' . $targetEmail . ')<br>
-        ' . (!empty($coupon['is_physical']) ? '• Pristatymas: <strong>Fizinis kuponas (' . htmlspecialchars($coupon['delivery_method'] ?? 'Omniva') . ') į ' . htmlspecialchars($coupon['delivery_address'] ?? '') . '</strong> (siunta bus išsiųsta per 1–2 d.d.)<br>' : '') . '
+        ' . (!empty($coupon['is_physical']) ? '• Pristatymas: <strong>Fizinis kuponas (+5.00 €) · ' . htmlspecialchars($coupon['delivery_method'] ?? 'LP Express (Unisend) paštomatas') . ' (+3.00 €) į ' . htmlspecialchars($coupon['delivery_address'] ?? '') . '</strong> (siunta bus išsiųsta per 1–2 d.d.)<br>' : '') . '
         • Galioja 6 mėn. iki: <strong>' . $expiresAt . '</strong>
       </div>
 
@@ -980,12 +980,12 @@ function renderVoucherAdminHtml($coupon) {
 
     $adminPhysicalAlert = '';
     if (!empty($coupon['is_physical'])) {
-        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'Omniva paštomatas');
+        $delMethod = htmlspecialchars($coupon['delivery_method'] ?? 'LP Express (Unisend) paštomatas');
         $delAddr = htmlspecialchars($coupon['delivery_address'] ?? '');
         $delName = htmlspecialchars($coupon['delivery_name'] ?? $buyer);
         $delPhone = htmlspecialchars($coupon['delivery_phone'] ?? '');
         $delNotes = htmlspecialchars($coupon['delivery_notes'] ?? '');
-        $paidPrice = htmlspecialchars($coupon['paid_price'] ?? ($amount + 3));
+        $paidPrice = htmlspecialchars($coupon['paid_price'] ?? ($amount + 8));
 
         $adminPhysicalAlert = '
       <!-- ALERT: FIZINIS KUPONAS REIKALAUJA IŠSIUNTIMO -->
@@ -994,15 +994,15 @@ function renderVoucherAdminHtml($coupon) {
           📦 DĖMESIO: BŪTINA IŠSIŲSTI FIZINĮ KUPONĄ!
         </div>
         <div style="font-size: 14px; line-height: 1.6; color: #431407;">
-          Klientas užsakė <strong>fizinį spausdintą dovanų kuponą (+3.00 € siuntimo mokestis)</strong>.<br>
+          Klientas užsakė <strong>fizinį spausdintą dovanų kuponą (+5.00 € kuponas ir +3.00 € siuntimas)</strong>.<br>
           • <strong>Pristatymo būdas:</strong> ' . $delMethod . '<br>
-          • <strong>Paštomatas / Adresas:</strong> ' . $delAddr . '<br>
+          • <strong>Paštomatas:</strong> ' . $delAddr . '<br>
           • <strong>Gavėjas siuntai:</strong> ' . $delName . '<br>
           • <strong>Gavėjo tel. nr. (SMS):</strong> <strong style="color: #c2410c; font-size: 15px;">' . $delPhone . '</strong><br>
           ' . ($delNotes ? '• <strong>Papildoma pastaba:</strong> <em>' . $delNotes . '</em><br>' : '') . '
-          • <strong>Bendra suma (su siuntimu):</strong> ' . $paidPrice . ' €<br>
+          • <strong>Bendra suma (su fiziniu kuponu ir siuntimu):</strong> ' . $paidPrice . ' €<br>
           <div style="margin-top: 10px; padding: 10px 14px; background: #ffedd5; border-radius: 8px; font-weight: bold; font-size: 13px; color: #9a3412;">
-            👉 Veiksmas: Atspausdinkite prisegtą PDF kuponą, įdėkite į vokelį ir išsiųskite į nurodytą paštomatą / adresą!
+            👉 Veiksmas: Atspausdinkite prisegtą PDF kuponą, įdėkite į vokelį ir išsiųskite į nurodytą LP Express (Unisend) paštomatą!
           </div>
         </div>
       </div>';

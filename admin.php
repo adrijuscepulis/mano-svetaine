@@ -2200,7 +2200,7 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
                           <?= htmlspecialchars($c['code'] ?? '') ?>
                         </strong>
                         <?php if ($isPhysical): ?>
-                          <br><span style="display:inline-block; margin-top:4px; background:rgba(234,88,12,0.15); color:#ea580c; border:1px solid rgba(234,88,12,0.35); font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:4px;">📦 Fizinis (+3 €)</span>
+                          <br><span style="display:inline-block; margin-top:4px; background:rgba(234,88,12,0.15); color:#ea580c; border:1px solid rgba(234,88,12,0.35); font-size:0.7rem; font-weight:700; padding:2px 6px; border-radius:4px;">📦 Fizinis (+5 € ir +3 € siunt.)</span>
                         <?php endif; ?>
                       </td>
                       <td>
@@ -2224,8 +2224,8 @@ $adminPromoDiscount = $adminPromoActive ? floatval($adminSiteSettings['promo']['
                         <?php if ($isPhysical): ?>
                           <div style="margin-top: 6px; padding: 6px 9px; background: rgba(234, 88, 12, 0.08); border: 1px solid rgba(234, 88, 12, 0.25); border-radius: 6px; font-size: 0.78rem; line-height: 1.45;">
                             <strong style="color: #ea580c;">📦 SIUNTIMO DUOMENYS:</strong><br>
-                            • <strong>Būdas:</strong> <?= htmlspecialchars($c['delivery_method'] ?? 'Omniva') ?><br>
-                            • <strong>Adresas / Paštomatas:</strong> <span style="color: #fff;"><?= htmlspecialchars($c['delivery_address'] ?? 'Nenurodyta') ?></span><br>
+                            • <strong>Būdas:</strong> <?= htmlspecialchars($c['delivery_method'] ?? 'LP Express (Unisend) paštomatas') ?><br>
+                            • <strong>Paštomatas:</strong> <span style="color: #fff;"><?= htmlspecialchars($c['delivery_address'] ?? 'Nenurodyta') ?></span><br>
                             • <strong>Gavėjas:</strong> <?= htmlspecialchars($c['delivery_name'] ?? $c['buyer'] ?? '') ?> (tel. <a href="tel:<?= htmlspecialchars($c['delivery_phone'] ?? '') ?>" style="color:#60a5fa;"><?= htmlspecialchars($c['delivery_phone'] ?? '') ?></a>)
                             <?php if (!empty($c['delivery_notes'])): ?>
                               <br>• <strong>Pastaba:</strong> <em><?= htmlspecialchars($c['delivery_notes']) ?></em>
